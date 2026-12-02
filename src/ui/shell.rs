@@ -461,6 +461,17 @@ fn logo_in_bar(tb: &crate::preset::TopBarLook, rail: bool, row_w: f32) -> bool {
     tb.logo_in_bar && !tb.logo_text.is_empty() && rail && row_w >= 620.0
 }
 
+/// The Y on the logo's tile: white, or near-black when the tile (the theme's accent) is light.
+fn mark_glyph(tile: Color32) -> Color32 {
+    let lin = |c: u8| {
+        let c = c as f32 / 255.0;
+        if c <= 0.04045 { c / 12.92 } else { ((c + 0.055) / 1.055).powf(2.4) }
+    };
+    let lum = 0.2126 * lin(tile.r()) + 0.7152 * lin(tile.g()) + 0.0722 * lin(tile.b());
+    // White text needs the tile at or below ~0.4 luminance to stay readable (about 2.4:1 and up).
+    if lum > 0.4 { Color32::from_rgb(20, 17, 32) } else { Color32::WHITE }
+}
+
 /// The theme's name for the app, its last word perhaps in a second colour.
 fn logo_name(ui: &mut Ui, logo: &crate::preset::TopBarLook, accent: Color32) -> Rect {
     let c = if logo.logo_color.is_empty() { theme::text() } else { crate::preset::paint(&logo.logo_color, accent) };
@@ -511,9 +522,19 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         ui.add_space(8.0);
         ui.multiply_opacity(a);
         let (r, _) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::hover());
-        // Ytunes' mark: a play button in the theme's accent.
-        ui.painter().rect_filled(Rect::from_center_size(r.center(), Vec2::splat(28.0)), 9.0, accent);
-        widgets::play_triangle(ui, r.center() + vec2(1.0, 0.0), 6.0, Color32::WHITE);
+        // Ytunes' mark: a white Y on a tile in the theme's accent, as on the app icon.
+        let c = r.center();
+        ui.painter().rect_filled(Rect::from_center_size(c, Vec2::splat(28.0)), 8.0, accent);
+        // Many themes' accent is white or near it: then the Y is drawn dark, so it never vanishes.
+        let glyph = mark_glyph(accent);
+        let y = egui::Stroke::new(3.2, glyph);
+        let fork = c + vec2(0.0, 1.0);
+        ui.painter().line_segment([c + vec2(-6.0, -6.5), fork], y);
+        ui.painter().line_segment([c + vec2(6.0, -6.5), fork], y);
+        ui.painter().line_segment([fork, c + vec2(0.0, 7.5)], y);
+        for p in [c + vec2(-6.0, -6.5), c + vec2(6.0, -6.5), fork, c + vec2(0.0, 7.5)] {
+            ui.painter().circle_filled(p, 1.6, glyph);
+        }
         ui.add_space(8.0);
         let logo = app.look().app.top_bar.clone();
         let text_r = if logo.logo_text.is_empty() {
@@ -2771,6 +2792,19 @@ pub fn toast(app: &mut App, ctx: &egui::Context, now: f64) {
         ctx.request_repaint_after(std::time::Duration::from_secs_f32(hold - age));
     } else if age < hold + theme::secs(0.4) as f32 {
         ctx.request_repaint();
+    }
+}
+
+#[cfg(test)]
+mod mark_tests {
+    use super::*;
+
+    #[test]
+    fn the_logo_y_shows_on_any_accent() {
+        assert_eq!(mark_glyph(Color32::WHITE), Color32::from_rgb(20, 17, 32));
+        assert_eq!(mark_glyph(Color32::from_rgb(0xf5, 0xc5, 0x42)), Color32::from_rgb(20, 17, 32));
+        assert_eq!(mark_glyph(Color32::from_rgb(0x8b, 0x6c, 0xff)), Color32::WHITE);
+        assert_eq!(mark_glyph(Color32::from_rgb(0xff, 0x30, 0x48)), Color32::WHITE);
     }
 }
 
