@@ -28,8 +28,7 @@ macro_rules! variant {
 pub const CLASSIC: &str = "classic";
 
 pub static ALL: &[Variant] = &[
-    Variant { id: CLASSIC, label: || crate::tr!("settings-app-icon-classic"), ico: include_bytes!("../assets/icon/icon.ico"), badge: include_bytes!("../site/badge/classic.png") },
-    variant!("official", || "YT Music"),
+    Variant { id: CLASSIC, label: || "Ytunes", ico: include_bytes!("../assets/icon/icon.ico"), badge: include_bytes!("../site/badge/classic.png") },
     variant!("smilering", || crate::tr!("settings-app-icon-smile-ring")),
     variant!("gear", || crate::tr!("settings-app-icon-rust-gear")),
     variant!("wave", || crate::tr!("settings-app-icon-waveform")),
@@ -38,6 +37,10 @@ pub static ALL: &[Variant] = &[
     variant!("duet", || crate::tr!("settings-app-icon-duet")),
     variant!("kawarp", || crate::tr!("settings-app-icon-warp")),
     variant!("fluent", || "Fluent"),
+    variant!("fold", || "Fold"),
+    variant!("drop", || "Color drop"),
+    variant!("liquid-y", || "Liquid Y"),
+    variant!("liquid-play", || "Liquid play"),
 ];
 
 /// Where the website serves the icons' badges (`site/badge`).

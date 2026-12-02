@@ -39,6 +39,7 @@ mod row_drag;
 mod seek_wheel;
 mod shell;
 mod shuffle;
+mod splash;
 mod titlebar;
 pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as titlebar_inset, set_hwnd as set_titlebar_hwnd};
 #[cfg(target_os = "macos")]
@@ -2407,6 +2408,8 @@ impl eframe::App for App {
         titlebar::resize_edges(&ctx);
         // Back from the mini player.
         self.mini.fade_in(&ctx, now, shell::base_color(self));
+        // The opening, over everything for its first moments.
+        splash::show(&ctx, now, shell::base_color(self), accent);
 
         if dev_var("YTM_THEME_TOUR").is_some() {
             self.theme_tour(&ctx, now);

@@ -8,7 +8,7 @@
 #define AppName "Ytunes"
 ; A nightly build passes its own: iscc /DAppVersion=0.2.34-nightly.20261110
 #ifndef AppVersion
-  #define AppVersion "1.0.2"
+  #define AppVersion "1.0.3"
 #endif
 #define AppExe "ytunes.exe"
 #ifdef Arm64

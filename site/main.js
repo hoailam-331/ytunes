@@ -108,18 +108,18 @@
   function heroArt() {
     const c = document.createElement("canvas"); c.width = c.height = 512;
     const g = c.getContext("2d");
-    g.fillStyle = "#2a0407"; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = "#0f042d"; g.fillRect(0, 0, 512, 512);
     const blob = (x, y, r, col) => {
       const gr = g.createRadialGradient(x * 512, y * 512, 0, x * 512, y * 512, r * 512);
       gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)");
       g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
     };
-    blob(0.28, 0.32, 0.5, "#ff1a2b");
-    blob(0.78, 0.26, 0.38, "#ff8a1f");
-    blob(0.62, 0.82, 0.42, "#ff3d7f");
-    blob(0.12, 0.86, 0.36, "#4a0c33");
-    blob(0.52, 0.5, 0.16, "#ffd2a6");
-    blob(0.9, 0.7, 0.3, "#b3122a");
+    blob(0.28, 0.32, 0.5, "#6430ff");
+    blob(0.78, 0.26, 0.38, "#1fe1ff");
+    blob(0.62, 0.82, 0.42, "#ff3dae");
+    blob(0.12, 0.86, 0.36, "#4a0c30");
+    blob(0.52, 0.5, 0.16, "#b5a6ff");
+    blob(0.9, 0.7, 0.3, "#3f13c1");
     return c;
   }
 
@@ -128,14 +128,14 @@
     const g = c.getContext("2d"), S = c.width;
     let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const sky = g.createLinearGradient(0, 0, 0, S);
-    sky.addColorStop(0, "#5b4a8c"); sky.addColorStop(0.45, "#c98bb3"); sky.addColorStop(0.75, "#f7c1b8"); sky.addColorStop(1, "#ffe1c4");
+    sky.addColorStop(0, "#554a8c"); sky.addColorStop(0.45, "#958bc9"); sky.addColorStop(0.75, "#c2b8f7"); sky.addColorStop(1, "#cec4ff");
     g.fillStyle = sky; g.fillRect(0, 0, S, S);
     // low sun and haze (kasumi)
     const sun = g.createRadialGradient(S * 0.3, S * 0.7, 0, S * 0.3, S * 0.7, S * 0.42);
-    sun.addColorStop(0, "rgba(255,244,226,.95)"); sun.addColorStop(0.18, "rgba(255,236,214,.7)"); sun.addColorStop(1, "rgba(255,220,200,0)");
+    sun.addColorStop(0, "rgba(231, 226, 255,.95)"); sun.addColorStop(0.18, "rgba(221, 214, 255,.7)"); sun.addColorStop(1, "rgba(209, 200, 255,0)");
     g.fillStyle = sun; g.fillRect(0, 0, S, S);
     // distant hills fading into mist
-    [["rgba(120,92,140,.55)", 0.78, 0.07], ["rgba(96,70,118,.7)", 0.86, 0.05]].forEach(([col, base, amp], k) => {
+    [["rgba(100, 92, 140,.55)", 0.78, 0.07], ["rgba(78, 70, 118,.7)", 0.86, 0.05]].forEach(([col, base, amp], k) => {
       g.fillStyle = col; g.beginPath(); g.moveTo(0, S);
       for (let x = 0; x <= S; x += 8) g.lineTo(x, S * (base - amp * Math.sin(x / S * 5 + k * 2) - amp * 0.5 * Math.sin(x / S * 13 + k)));
       g.lineTo(S, S); g.fill();
@@ -144,7 +144,7 @@
     const branches = [];
     const branch = (x, y, ang, len, w, depth) => {
       const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
-      g.strokeStyle = "#2a1620"; g.lineWidth = w; g.lineCap = "round";
+      g.strokeStyle = "#19162a"; g.lineWidth = w; g.lineCap = "round";
       g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo((x + x2) / 2 + (rnd() - 0.5) * len * 0.3, (y + y2) / 2 + (rnd() - 0.5) * len * 0.3, x2, y2); g.stroke();
       branches.push([x2, y2, depth]);
       if (depth > 0) { branch(x2, y2, ang - 0.35 - rnd() * 0.4, len * 0.72, w * 0.62, depth - 1); branch(x2, y2, ang + 0.3 + rnd() * 0.4, len * 0.66, w * 0.58, depth - 1); }
@@ -155,13 +155,13 @@
     const flower = (x, y, r, col) => {
       g.fillStyle = col;
       for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + r; g.beginPath(); g.ellipse(x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.55, r * 0.5, r * 0.36, a, 0, 7); g.fill(); }
-      g.fillStyle = "#c2416a"; g.beginPath(); g.arc(x, y, r * 0.16, 0, 7); g.fill();
+      g.fillStyle = "#c2418c"; g.beginPath(); g.arc(x, y, r * 0.16, 0, 7); g.fill();
     };
     branches.forEach(([x, y, d]) => {
       const n = d < 2 ? 7 : 3;
       for (let i = 0; i < n; i++) {
         const r = S * (0.018 + rnd() * 0.016);
-        flower(x + (rnd() - 0.5) * S * 0.09, y + (rnd() - 0.5) * S * 0.07, r, ["#ffd9e6", "#ffc3d6", "#ffe9f0", "#f9a8c4"][Math.floor(rnd() * 4)]);
+        flower(x + (rnd() - 0.5) * S * 0.09, y + (rnd() - 0.5) * S * 0.07, r, ["#dfd9ff", "#cdc3ff", "#ede9ff", "#b5a8f9"][Math.floor(rnd() * 4)]);
       }
     });
     // drifting petals
@@ -170,7 +170,7 @@
       g.beginPath(); g.ellipse(rnd() * S * 0.8, S * 0.25 + rnd() * S * 0.7, S * 0.011, S * 0.006, rnd() * 3, 0, 7); g.fill();
     }
     // title
-    g.fillStyle = "rgba(42,22,32,.88)"; g.font = `700 ${S * 0.055}px "Noto Sans JP", "Yu Gothic UI", sans-serif`;
+    g.fillStyle = "rgba(25, 22, 42,.88)"; g.font = `700 ${S * 0.055}px "Noto Sans JP", "Yu Gothic UI", sans-serif`;
     g.fillText("さくら さくら", S * 0.07, S * 0.93);
     return c;
   }
@@ -196,7 +196,7 @@ void main(){
 
   function makeWarp(canvas, source, opts = {}) {
     const gl = canvas.getContext("webgl", { antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: "low-power" });
-    if (!gl) { canvas.style.background = "radial-gradient(circle at 30% 30%, #ff2433, #3a0610 70%)"; canvas.classList.add("is-ready"); return null; }
+    if (!gl) { canvas.style.background = "radial-gradient(circle at 30% 30%, #8b6cff, #15063f 70%)"; canvas.classList.add("is-ready"); return null; }
     const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
     const pr = gl.createProgram();
     gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr);
@@ -439,8 +439,8 @@ void main(){
         pu.style.setProperty("--pc", color); pu.style.setProperty("--delay", `${(i * 0.55).toFixed(2)}s`); pu.style.setProperty("--d", `${3.2 + (i % 3) * 0.5}s`);
         svg.appendChild(pu);
       };
-      $$('[data-node="in"]', beams).forEach((n, i) => add(curve(pt(n.getBoundingClientRect(), "r"), pt(hub, "l")), i, "#ffb347"));
-      $$('[data-node="out"]', beams).forEach((n, i) => add(curve(pt(hub, "r"), pt(n.getBoundingClientRect(), "l")), i + 3, "#ff3b3b"));
+      $$('[data-node="in"]', beams).forEach((n, i) => add(curve(pt(n.getBoundingClientRect(), "r"), pt(hub, "l")), i, "#22d3ee"));
+      $$('[data-node="out"]', beams).forEach((n, i) => add(curve(pt(hub, "r"), pt(n.getBoundingClientRect(), "l")), i + 3, "#7f54ff"));
     };
     new ResizeObserver(build).observe(beams);
   }

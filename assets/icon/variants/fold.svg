@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect x="16" y="16" width="480" height="480" rx="120" fill="#f4f1ff"/>
+<!-- left arm -->
+<path d="M132 120 L204 120 L286 270 L226 270 Z" fill="#8b6cff"/>
+<!-- right arm (on top, darker fold) -->
+<path d="M380 120 L308 120 L226 270 L286 270 Z" fill="#5b3fe0"/>
+<!-- fold shadow where arms meet -->
+
+<!-- stem -->
+<path d="M226 270 L286 270 L286 392 L226 392 Z" fill="#22d3ee"/>
+<path d="M226 270 L286 270 L256 300 Z" fill="#0fa5c0"/>
+</svg>

@@ -3,7 +3,7 @@
   "name": "Ytunes",
   "creators": ["Ytunes"],
   "blurb": "Ytunes' own look: an aurora of violet and teal over the moving album art, glowing karaoke lyrics, a floating player bar and violet controls.",
-  "source": "ytunes",
+  "source": "Ytunes",
   "accent": "#8b6cff",
   "background": {
     "mode": "kawarp",

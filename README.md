@@ -1,15 +1,14 @@
 <div align="center">
-  <img src="assets/icon/icon.png" alt="ytunes app icon" width="96">
+  <img src="assets/icon/icon.png" alt="Ytunes app icon" width="96">
   <h1>Ytunes</h1>
-  <p><strong>YouTube Music in a fast, native desktop app.</strong></p>
-  <p><em>Ytunes is a fork of <a href="https://github.com/grapedjuice/ytm-rs">ytm-rs</a> by grapedjuice, used under the GPL-3.0 license. All credit for the original work goes to its authors.</em></p>
-  <p>Built in Rust with egui and rodio. No Electron, no browser-based player, and around 130 MB of memory while playing.</p>
+  <p><strong>YouTube Music in a fast, native desktop app for Windows, macOS and Linux.</strong></p>
+  <p>Built in Rust with egui and rodio. No Electron and no browser-based player: Ytunes draws every pixel itself.</p>
 
   <p>
-    <a href="https://github.com/hoailam-331/ytunes/releases/latest"><img src="https://img.shields.io/github/v/release/hoailam-331/ytunes?style=flat-square&color=ff4e45" alt="Latest release"></a>
-    <a href="https://github.com/hoailam-331/ytunes/releases"><img src="https://img.shields.io/github/downloads/hoailam-331/ytunes/total?style=flat-square&color=ff4e45" alt="Downloads"></a>
-    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-333?style=flat-square" alt="Platforms">
-    <a href="LICENSE"><img src="https://img.shields.io/github/license/hoailam-331/ytunes?style=flat-square&color=333" alt="License: GPL-3.0"></a>
+    <a href="https://github.com/hoailam-331/ytunes/releases/latest"><img src="https://img.shields.io/github/v/release/hoailam-331/ytunes?style=flat-square&color=8b6cff" alt="Latest release"></a>
+    <a href="https://github.com/hoailam-331/ytunes/releases"><img src="https://img.shields.io/github/downloads/hoailam-331/ytunes/total?style=flat-square&color=22d3ee" alt="Downloads"></a>
+    <img src="https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-2a2140?style=flat-square" alt="Platforms: Windows, macOS, Linux">
+    <a href="LICENSE"><img src="https://img.shields.io/github/license/hoailam-331/ytunes?style=flat-square&color=2a2140" alt="License: GPL-3.0"></a>
   </p>
 
   <p>
@@ -17,41 +16,47 @@
     <a href="https://github.com/hoailam-331/ytunes/releases/latest">Download</a> ·
     <a href="#features">Features</a> ·
     <a href="#installation">Installation</a> ·
-    <a href="#building-from-source">Build from source</a> ·
-    <a href="https://github.com/hoailam-331/ytunes/discussions">Discussions</a> ·
+    <a href="#building-from-source">Build from source</a>
   </p>
 </div>
 
 <p align="center">
-  <img src="docs/readme/v2/hero.jpg" alt="ytunes playing Espresso by Sabrina Carpenter with synced lyrics in the Apple Music theme, in front of the Home page, with the mini player floating over both" width="100%">
+  <img src="docs/readme/v2/hero.jpg" alt="Ytunes playing Espresso by Sabrina Carpenter with synced lyrics, in front of the Home page, with the mini player floating over both" width="100%">
 </p>
 
-## Why ytunes
-
-Most YouTube Music desktop apps are the website running in a hidden browser. ytunes draws everything itself, so it starts quickly, stays light and leaves your memory for everything else.
-
-| | ytunes | YouTube Music in Chrome | Pear Desktop |
-| --- | --- | --- | --- |
-| Memory with a song playing | **~130 MB** | 496 MB | 638 MB |
-| Windows download | **11 MB** | – | 107 MB |
-| Installed size | **36 MB** | – | 397 MB |
-| Runs a web browser inside | No | Yes | Yes |
-
-<sub>Memory with a song playing on the same Windows 11 PC: ytunes 0.3.0, Chrome 155 with one tab and Pear Desktop 3.12.0. Sizes: ytunes 0.3.0 and Pear Desktop 3.12.0.</sub>
+> [!NOTE]
+> Ytunes is a fork of [ytm-rs](https://github.com/grapedjuice/ytm-rs) by grapedjuice, used under the GPL-3.0 license. Almost everything it does comes from that project and its contributors; Ytunes adds its own name, look and themes on top.
 
 ## Table of contents
 
-- [Why ytunes](#why-ytunes)
+- [What Ytunes adds](#what-ytunes-adds)
 - [Features](#features)
+- [Not available yet](#not-available-yet)
 - [Screenshots](#screenshots)
 - [Installation](#installation)
 - [Usage](#usage)
+- [Updates and privacy](#updates-and-privacy)
 - [Building from source](#building-from-source)
 - [Notes](#notes)
 - [Contributing](#contributing)
 - [License](#license)
 - [Acknowledgements](#acknowledgements)
-- [Star History](#star-history)
+
+## What Ytunes adds
+
+On top of ytm-rs, Ytunes has:
+
+- **Its own identity:** a new app icon (a white "Y" on frosted glass, with a simpler version for small sizes such as the taskbar and tray), four more Ytunes icons to switch to in **Settings › App icon** (Fold, Color drop, Liquid Y and Liquid play), and the Ytunes name everywhere in the app, in all 21 languages.
+- **A glass opening:** when the app starts, its logo lands on a liquid-glass drop in the middle of the window, catches a sweep of light and lifts away. Setting **Settings › Appearance › Animation speed** to Off skips it.
+- **Six looks of its own**, listed first in **Settings › Themes**:
+  - **Ytunes** (the default): violet and teal light over the moving album art, glowing lyrics and a floating player bar.
+  - **Liquid Glass**: built on the Apple Music Refine theme by ankit008-mishra, with frosted glass on the sidebar, player bar, search, menus, dialogs and tabs.
+  - **Tết Rực Rỡ**: lacquer red and gold, with gold karaoke lyrics.
+  - **Sài Gòn Đêm**: midnight blue with pink and cyan neon.
+  - **Original**: the look Ytunes inherited from ytm-rs.
+  - **Classic**: plain dark with no album-art colours.
+- **A logo in the app that follows the theme:** the mark in the top-left corner takes the theme's accent colour, and its "Y" turns dark on light accents so it never disappears.
+- **Its own updates:** installed copies update from this repository's releases.
 
 ## Features
 
@@ -60,7 +65,7 @@ Most YouTube Music desktop apps are the website running in a hidden browser. ytu
 - **Explore and search:** new releases, charts, and search across songs, albums, artists and playlists.
 - **Your library:** liked songs, saved albums and playlists, history and uploads. Upload your own songs from the Uploads tab or by dropping files on the window. Edit your own playlists, with a picture of your own as the cover. Turn on podcasts to see shows and episodes too.
 - **Song lists:** drag songs to reorder the queue and your own playlists, or drop them on a playlist in the sidebar to add them. A find box narrows any list to the songs that match.
-- **Playback:** queue, song radio, shuffle and Smart shuffle (songs like the one playing mixed in), repeat, autoplay, gapless playback, and crossfade that starts where a song's music ends, with the next track prefetched for instant skips. A-B repeat from a seek bar's right-click menu, a sleep timer, Skip silence at the end of a song, and the screen can stay on while music plays.
+- **Playback:** queue, song radio, shuffle and Smart shuffle (songs like the one playing mixed in), repeat, autoplay, gapless playback and crossfade, with the next track prefetched for instant skips. A-B repeat from a seek bar's right-click menu, a sleep timer, Skip silence at the end of a song, and the screen can stay on while music plays.
 - **Sound:** volume normalization, a 10-band equalizer with presets, playback speed that keeps the pitch (or lets it go with the speed, like a record), and transpose.
 - **Play on:** this computer's speakers or headphones, or AirPlay speakers on your network.
 - **Sound quality:** songs play in Opus at about 256 kbps with YouTube Premium, the best stream YouTube offers, and Opus at about 130 kbps without it.
@@ -68,59 +73,69 @@ Most YouTube Music desktop apps are the website running in a hidden browser. ytu
 - **Skip non-music parts:** jumps over talking, skits and sponsor breaks in music videos, as marked by SponsorBlock.
 - **Recognize song** (experimental): the headphones button in the search box finds the song playing in another app.
 - **Explicit songs:** marked with an E. Turn on Hide explicit songs to leave them out of lists, search, the queue and autoplay, and optionally use YouTube's Restricted Mode as well.
-- **Downloads:** save any song as a tagged `.m4a` (AAC) or `.opus` file with cover art: YouTube's own audio, not re-encoded, at the best quality your account gets, with its lyrics inside (timed as LRC where the source has them). Albums and playlists can each go in their own folder, and a playlist kept downloaded downloads the songs added to it later too. Saved songs are marked in lists, listed in Library › Downloads and play offline.
+- **Downloads:** save any song as a tagged `.m4a` (AAC) or `.opus` file with cover art: YouTube's own audio, not re-encoded, at the best quality your account gets, with its lyrics inside. Albums and playlists can each go in their own folder, and a playlist kept downloaded downloads the songs added to it later too. Saved songs are listed in Library › Downloads and play offline.
 
 **Lyrics and looks**
 - **Karaoke lyrics:** word-by-word lyrics drawn the way the Better Lyrics extension draws them, from every Better Lyrics source, with automatic fallback, romanization, translations and per-song timing offsets.
 - **Animated background:** the album art drifts and pulses with the music behind everything. Go full-screen, or hide the lyrics to see just the artwork. A visualizer can move along the bottom of Now playing.
-- **30 themes:** 27 rebuilt from the [Better Lyrics community themes](https://github.com/better-lyrics/themes), such as Apple Music, Spicy, Spinning Record, reCover and Material 3, plus the app's own ytunes and Classic looks and Fluent, in the style of Windows 11. Each one restyles the whole app, in light or dark mode, with real frosted glass where the theme has it. Use any bundled or installed font.
+- **34 themes:** Ytunes' own six (above), 27 rebuilt from the [Better Lyrics community themes](https://github.com/better-lyrics/themes), such as Apple Music, Spicy, Spinning Record, reCover and Material 3, and Fluent, in the style of Windows 11. Each one restyles the whole app, in light or dark mode, with real frosted glass where the theme has it. Use any bundled or installed font.
 - **Your colours:** the accent can follow the theme or your system, or be any colour you pick. A `theme.conf` file can set every colour in the app, for tools like wallust and pywal to write. Zoom makes everything bigger or smaller.
+- **App icon:** pick another icon for the app in **Settings › App icon**: the Ytunes icon, Ytunes' own Fold, Color drop, Liquid Y and Liquid play, or one of ytm-rs' originals.
 
-**Together and across services**
-- **Listen together:** start a jam, share the code or link, and up to 16 people hear the same song at the same moment. The host decides whether guests can add songs or control playback.
-- **Transfer from Spotify:** bring playlists and Liked Songs over to YouTube Music in the background. ytunes asks you when it isn't sure about a match and picks up where it left off if interrupted.
-- **Last.fm, ListenBrainz and Discord:** scrobbling and Rich Presence.
+**Across services**
+- **Transfer from Spotify:** bring playlists and Liked Songs over to YouTube Music in the background. Ytunes asks you when it isn't sure about a match and picks up where it left off if interrupted.
+- **ListenBrainz:** send what you play to your ListenBrainz profile.
+- **Stream Deck:** let a Stream Deck plugin on this computer control playback.
 
 **Desktop**
 - System media controls with a seekable timeline, taskbar thumbnail buttons, close to tray (Wayland too) with a setting for a click on the tray icon to play or pause (Windows and macOS), opening when you sign in (in a window, minimized or in the tray), song notifications while the window is in the background, a choice of page to open on, a collapsible sidebar and screen-reader-accessible controls.
 - The app draws its own title bar on Windows, so the window is one surface, and on Linux desktops that draw none. On Windows 11, Mica or Acrylic can show behind the window.
 - **Your language:** the interface comes in 21 languages, and song titles, shelves and charts can follow your language and country.
 - **Touch screens:** swipe to scroll pages and lyrics, and swipe the player bar up to open Now playing.
-- **Mini player:** shrink the window to a small strip with the song and controls (Ctrl+M), or try the experimental pill that sits in a corner and opens on hover.
-  On Wayland, turn on Settings › Mini player › Keep on top on Wayland for the pin to keep the window above others (it opens through XWayland).
-- **System-wide media shortcuts:** play/pause, next, previous, volume and Recognize song work while another app is in front or the window is in the tray. Change them in Settings › Keyboard shortcuts.
-- **Network:** your system's proxy or one of your own (HTTP, HTTPS or SOCKS5), and, signed in, a Backup stream for when YouTube stops songs on a VPN, both in Settings › Advanced.
-- Automatic updates in the background for both the installed and portable versions, with release notes when an update is ready. Pick the Nightly channel for builds of the newest changes.
+- **Mini player:** shrink the window to a small strip with the song and controls (Ctrl+M), or try the experimental pill that sits in a corner and opens on hover. On Wayland, turn on **Settings › Mini player › Keep on top on Wayland** for the pin to keep the window above others (it opens through XWayland).
+- **System-wide media shortcuts:** play/pause, next, previous, volume and Recognize song work while another app is in front or the window is in the tray. Change them in **Settings › Keyboard shortcuts**.
+- **Network:** your system's proxy or one of your own (HTTP, HTTPS or SOCKS5), and, signed in, a Backup stream for when YouTube stops songs on a VPN, both in **Settings › Advanced**.
+- **Automatic updates** in the background for the installed and portable versions, with release notes when an update is ready.
+
+## Not available yet
+
+Three features from ytm-rs depend on accounts and servers that belonged to its author, so Ytunes builds ship with them switched off until Ytunes has its own. Their settings are still in the app, but they don't work yet:
+
+| Feature | What it needs | Where it goes in the code |
+| --- | --- | --- |
+| **Listen together** | A relay server: the Cloudflare Worker in `server/`, deployed to Ytunes' own account | `SERVER` in `src/jam.rs` |
+| **Last.fm scrobbling** | A Last.fm API key and shared secret | `API_KEY` and `SECRET` in `src/lastfm.rs` |
+| **Discord Rich Presence** | A Discord application ID | `CLIENT_ID` in `src/discord.rs` |
+
+ListenBrainz works as it is, since it uses your own user token.
 
 ## Screenshots
 
 <p align="center">
-  <img src="docs/readme/v2/themes-grid.jpg" alt="Six of the 30 themes in Now playing: ytunes, Apple Music, Material 3, Spicy, Spinning Record and reCover, each with synced lyrics" width="100%">
+  <img src="docs/readme/v2/themes-grid.jpg" alt="Six of the 34 themes in Now playing: Original, Apple Music, Material 3, Spicy, Spinning Record and reCover, each with synced lyrics" width="100%">
 </p>
 
 <p align="center">
-  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Listen together, the 10-band equalizer, the mini player, and the Last.fm and Discord connections in Settings" width="100%">
+  <img src="docs/readme/v2/features.jpg" alt="Light mode on the Home page, Ytunes' own themes in Settings, the 10-band equalizer, the mini player and the glass opening" width="100%">
 </p>
 
 ## Installation
 
-Downloads for every platform are on the [latest release](https://github.com/hoailam-331/ytunes/releases/latest). Once installed, ytunes keeps itself up to date; you can turn this off, or switch to nightly builds, in **Settings › About › Updates**.
-
-Update checks use GitHub's API, which allows 60 requests an hour without a token, shared by everyone on your IP address. Behind a busy VPN, proxy or shared network, that can run out. If Settings says GitHub is limiting update checks, create a [personal access token](https://github.com/settings/personal-access-tokens/new) (it needs no permissions; public repositories only) and set it as the `YTM_GITHUB_TOKEN` environment variable. ytunes sends it only to `api.github.com`.
-
-ytunes collects nothing about you; see [Privacy](PRIVACY.md) for every service it talks to and why.
+Downloads for every platform are on the [latest release](https://github.com/hoailam-331/ytunes/releases/latest).
 
 <details open>
-<summary><b>Windows</b></summary>
+<summary><b>Windows</b> (10 and 11)</summary>
 
 Download `ytunes-setup-<version>.exe` and run it. Most PCs (Intel or AMD) need this one. The `-arm64` files are only for Windows on ARM PCs, such as Snapdragon laptops, and won't run on any other PC. It installs for the current user without administrator access, and adds a Start menu shortcut and an uninstall entry in Windows Settings.
+
+The installer isn't code-signed, so the first time Windows may show **Windows protected your PC**: click **More info**, then **Run anyway**.
 
 </details>
 
 <details>
-<summary><b>macOS</b></summary>
+<summary><b>macOS</b> (11 or later)</summary>
 
-Download `ytunes-setup-<version>-macos-aarch64.dmg` (Apple silicon) or `-macos-x86_64.dmg` (Intel), open it, and drag **ytunes** to Applications. Requires macOS 11 or later.
+Download `ytunes-setup-<version>-macos-aarch64.dmg` (Apple silicon) or `ytunes-setup-<version>-macos-x86_64.dmg` (Intel), open it, and drag **ytunes.app** to Applications.
 
 The app isn't notarized, so the first time, right-click it and pick **Open**, or run:
 
@@ -128,7 +143,7 @@ The app isn't notarized, so the first time, right-click it and pick **Open**, or
 xattr -dr com.apple.quarantine /Applications/ytunes.app
 ```
 
-Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS yet; type the code on the **Listen together** page instead.
+Sign-ins are kept in your login Keychain.
 
 </details>
 
@@ -139,15 +154,15 @@ Sign-ins are kept in your login Keychain. Jam links don't open the app on macOS 
 curl -fsSL https://raw.githubusercontent.com/hoailam-331/ytunes/main/linux/install.sh | sh
 ```
 
-This installs ytunes for your user (no root) in `~/.local/lib/ytunes`, with a `ytunes` command and an app menu entry. If WebKitGTK, other required libraries or desktop-file-utils (which lets the browser open jam links in the app) are missing, it installs them too (that step asks for your password). You can also download `ytunes-<version>-linux-x86_64.tar.gz`, extract it and run `./install.sh`.
+This installs Ytunes for your user (no root) in `~/.local/lib/ytunes`, with a `ytunes` command and an app menu entry. If WebKitGTK or other required libraries are missing, it installs them too (that step asks for your password). You can also download `ytunes-<version>-linux-x86_64.tar.gz`, extract it and run `./install.sh`. To uninstall, run `~/.local/lib/ytunes/install.sh --uninstall`.
 
 On Debian, Ubuntu and their derivatives you can instead download `ytunes_<version>_amd64.deb` and open it, or run `sudo apt install ./ytunes_<version>_amd64.deb`. It doesn't update itself: when a new version is out, the app says so and links to the new `.deb`, which installs over the old one. To uninstall it, run `sudo apt remove ytunes`.
 
-On Arch Linux and its derivatives you can instead download `ytunes-<version>-1-x86_64.pkg.tar.zst` and run `sudo pacman -U ./ytunes-<version>-1-x86_64.pkg.tar.zst`, which also installs the libraries it needs. It doesn't update itself either: when a new version is out, the app says so and links to the new package, which installs over the old one the same way. To uninstall it, run `sudo pacman -R ytunes`.
+On Arch Linux and its derivatives you can instead download `ytunes-<version>-1-x86_64.pkg.tar.zst` and run `sudo pacman -U ./ytunes-<version>-1-x86_64.pkg.tar.zst`, which also installs the libraries it needs. It doesn't update itself either; to uninstall it, run `sudo pacman -R ytunes`.
 
-On other x86-64 distributions with glibc 2.35 or newer (Ubuntu 22.04's) you can also download `ytunes-<version>-linux-x86_64.AppImage`, make it executable (`chmod +x`) and run it. It uses your system's libraries, so it needs GTK 3, WebKitGTK 4.1 and the other libraries the installer would put in, and FUSE to start. It updates itself like the installed app: a new version downloads in the background and takes the AppImage file's place when the app closes, or at once with Restart to update. Where it can't replace the file (one that isn't yours, or in a folder you can't write to), it only says a new version is out and links to the new AppImage.
+On other x86-64 distributions with glibc 2.35 or newer (Ubuntu 22.04's) you can also download `ytunes-<version>-linux-x86_64.AppImage`, make it executable (`chmod +x`) and run it. It uses your system's libraries, so it needs GTK 3, WebKitGTK 4.1 and the other libraries the installer would put in, and FUSE to start. It updates itself like the installed app.
 
-Sign-ins are kept in your keyring (GNOME Keyring or KWallet). To uninstall, run `~/.local/lib/ytunes/install.sh --uninstall`.
+Sign-ins are kept in your keyring (GNOME Keyring or KWallet).
 
 </details>
 
@@ -162,7 +177,7 @@ Every platform has a portable download that keeps its settings in a `data` folde
 | macOS | `ytunes-portable-<version>-macos-aarch64.zip` or `-macos-x86_64.zip` | Unzip, run `xattr -dr com.apple.quarantine` on the folder, then open `ytunes.app`. Without that step macOS runs it from a read-only copy and it uses the normal data location. |
 | Linux | `ytunes-portable-<version>-linux-x86_64.tar.gz` | Extract anywhere and run `./ytunes`. |
 
-Sign-ins are still kept by the system (Credential Manager, Keychain or your keyring), so on another computer you sign in again. Opening jam links needs the installed app; in the portable one, type the code on the **Listen together** page.
+Sign-ins are still kept by the system (Credential Manager, Keychain or your keyring), so on another computer you sign in again.
 
 </details>
 
@@ -171,15 +186,22 @@ Sign-ins are still kept by the system (Credential Manager, Keychain or your keyr
 | To… | Do this |
 | --- | --- |
 | **Sign in** | **Settings › Account › Sign in with Google.** Unlocks your feed, library, likes and history. Browsing and search work without it. If your account has more than one YouTube channel, pick one there too. |
-| **Listen together** | Click **Listen together** in the sidebar, start a jam and share the code or link. Songs guests add play next, marked with who added them, up to 5 waiting per guest. |
-| **Transfer from Spotify** | **Settings › Connections › Transfer from Spotify**, then sign in to Spotify to pick a playlist or Liked Songs, or paste a public playlist link without signing in. Matches ytunes isn't sure about come to you for review before it creates a private playlist. |
-| **Upload music** | **Library › Uploads › Upload music**, or drop MP3, M4A, FLAC, OGG or WMA files on the window. Title, artist, album and cover come from the file's tags. |
-| **Download songs** | Open a song's menu and click **Download**. Files go to `Music\ytunes`; change this, the lyrics saved in the file and per-album or per-playlist folders in **Settings › Downloads**. |
-| **Scrobble to Last.fm** | **Settings › Connections**, click **Connect** next to Last.fm, then allow ytunes in your browser. Songs scrobble after half their length or four minutes. |
+| **Change the theme** | **Settings › Themes**, click a theme card. Ytunes' own themes are at the top. **Mode** switches between light and dark, and **Accent color** sets the highlight colour. |
+| **Transfer from Spotify** | **Settings › Connections › Transfer from Spotify**, then sign in to Spotify to pick a playlist or Liked Songs, or paste a public playlist link without signing in. Matches Ytunes isn't sure about come to you for review before it creates a private playlist. |
 | **Send listens to ListenBrainz** | Copy your user token from [listenbrainz.org/settings](https://listenbrainz.org/settings/), then in **Settings › Connections** paste it under ListenBrainz and click **Connect**. Songs count after half their length or four minutes. |
-| **Change the theme** | **Settings › Themes**, click a theme card. Mode switches between light and dark, and Accent colour sets the highlight colour. |
+| **Upload music** | **Library › Uploads › Upload music**, or drop MP3, M4A, FLAC, OGG or WMA files on the window. Title, artist, album and cover come from the file's tags. |
+| **Download songs** | Open a song's menu and click **Download**. Files go to a `ytunes` folder in your Music folder; change this, the lyrics saved in the file and per-album or per-playlist folders in **Settings › Downloads**. |
 | **Shape the sound** | **Settings › Equalizer** has the equalizer, **Settings › Sound** volume normalization and where the music plays, and **Settings › Playback** crossfade, gapless playback and the speed. |
 | **Tune the lyrics** | **Settings › Lyrics** sets the source order, translation language and timing offsets. |
+| **Skip the opening** | **Settings › Appearance › Animation speed › Off** turns off the glass opening along with the app's other animations. |
+
+## Updates and privacy
+
+Installed and portable copies check this repository's [releases](https://github.com/hoailam-331/ytunes/releases) when they start and every few hours, download a newer version in the background, and install it when you close the app, or at once with **Restart to update**. Turn this off in **Settings › About › Updates**. Ytunes publishes stable releases only.
+
+Update checks use GitHub's API, which allows 60 requests an hour without a token, shared by everyone on your IP address. Behind a busy VPN, proxy or shared network, that can run out. If Settings says GitHub is limiting update checks, create a [personal access token](https://github.com/settings/personal-access-tokens/new) (it needs no permissions) and set it as the `YTM_GITHUB_TOKEN` environment variable. Ytunes sends it only to `api.github.com`.
+
+Ytunes has no accounts of its own and sends no analytics, telemetry or crash reports. See [Privacy](PRIVACY.md) for every service it talks to and why.
 
 ## Building from source
 
@@ -230,51 +252,47 @@ The app is at `target/release/ytunes.app`.
 
 </details>
 
+<details>
+<summary><b>Releases</b></summary>
+
+Publishing a GitHub release with a tag like `v1.0.3` runs `.github/workflows/release.yml`, which builds every download above (Windows x64 and ARM64, macOS Apple silicon and Intel, Linux tarball, `.deb`, AppImage and Arch package) and attaches them to that release. The tag must match `version` in `Cargo.toml`, which must also match the `ytunes` entry in `Cargo.lock`.
+
+</details>
+
 ### Listen together relay
 
-The relay in `server/` is a separate Cloudflare Worker, also in Rust ([workers-rs](https://github.com/cloudflare/workers-rs)). You don't need it to build or run the app, which connects to the hosted relay. To run it locally, start `npx wrangler dev --local` in `server/` and launch the app with `YTM_JAM_SERVER=ws://127.0.0.1:8787`.
+The relay in `server/` is a separate Cloudflare Worker, also in Rust ([workers-rs](https://github.com/cloudflare/workers-rs)). Ytunes doesn't run a hosted relay yet (see [Not available yet](#not-available-yet)). To try it locally, start `npx wrangler dev --local` in `server/` and launch the app with `YTM_JAM_SERVER=ws://127.0.0.1:8787`.
 
 ## Notes
 
 - The interface and audio playback are native. Google and Spotify sign-in and lyrics verification open temporary system webview windows (WebView2 on Windows).
 - Lyrics come from the providers Better Lyrics uses (Better Lyrics, Unison, LRCLib and others), so availability depends on the track. Translations come from the lyrics when included, otherwise from Unison or Google Translate; machine translations and romanization can be rough.
-- The first song after launch can take about 5 seconds to start while the app prepares YouTube's player. After that, songs start instantly.
-- Premium-only and age-restricted songs play through your signed-in account. With YouTube Premium they play natively; without it, age-restricted songs fall back to `yt-dlp`, which uses Node.js. If Node.js isn't installed, ytunes downloads it once (about 35 MB) the first time it's needed.
-- No audio goes through the Listen together relay. It only passes along what's playing and where; every listener streams the song from YouTube Music themselves.
+- The first song after launch can take a few seconds to start while the app prepares YouTube's player. After that, songs start instantly.
+- Premium-only and age-restricted songs play through your signed-in account. With YouTube Premium they play natively; without it, age-restricted songs fall back to `yt-dlp`, which uses Node.js. If Node.js isn't installed, Ytunes downloads it once the first time it's needed.
 - Themes are native translations of CSS themes, so some details differ from the originals. Fonts that can't be redistributed (SF Pro, Spotify's) are replaced with the closest open fonts.
-- ytunes is an unofficial client. Changes to YouTube Music or third-party services can affect playback, sign-in or lyrics.
+- Ytunes is an unofficial client, not affiliated with or endorsed by YouTube or Google. Changes to YouTube Music or third-party services can affect playback, sign-in or lyrics.
 
 ## Contributing
 
-Found a bug or have an idea? [Open an issue](https://github.com/hoailam-331/ytunes/issues). Questions, or a setup to show off? Head to [Discussions](https://github.com/hoailam-331/ytunes/discussions). Pull requests are welcome: see [Contributing to ytunes](CONTRIBUTING.md) for how. So are translations: see [Translating ytunes](TRANSLATING.md).
+Found a bug or have an idea? [Open an issue](https://github.com/hoailam-331/ytunes/issues). Pull requests are welcome: see [Contributing to Ytunes](CONTRIBUTING.md) for how. So are translations: see [Translating Ytunes](TRANSLATING.md).
 
 ## License
 
-ytunes is licensed under [GPL-3.0](LICENSE).
+Ytunes is licensed under [GPL-3.0](LICENSE), like ytm-rs, which it is forked from. Its source code stays open: anyone who shares a changed version must share their source too.
 
 ## Acknowledgements
 
+- [ytm-rs](https://github.com/grapedjuice/ytm-rs) by grapedjuice and its contributors: the app Ytunes is built on.
 - [egui](https://github.com/emilk/egui) for the interface, [rodio](https://github.com/RustAudio/rodio) and Symphonia for audio.
 - Browsing, search and your library come straight from YouTube Music's own web API, the one music.youtube.com uses.
 - Signed-in stream URLs are decoded with yt-dlp's [EJS](https://github.com/yt-dlp/ejs) solver running in QuickJS.
-- Listen together runs on a small relay built with [workers-rs](https://github.com/cloudflare/workers-rs) on Cloudflare Durable Objects.
 - The animated background is based on Kawarp from [Better Lyrics](https://github.com/better-lyrics), and the theme presets are adapted from the Better Lyrics theme store, with credit to each theme's creators.
 - Recognize song fingerprints audio with code from [SongRec](https://github.com/marin-m/SongRec) (GPL-3.0).
 - Fonts: Inter, DM Sans, Google Sans Flex, Figtree and Instrument Sans (SIL OFL 1.1). Icons: Lucide.
 
-## Star History
+### ytm-rs contributors
 
-<a href="https://www.star-history.com/?repos=hoailam-331%2Fytunes&type=date&legend=bottom-right">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=hoailam-331/ytunes&type=date&theme=dark&legend=bottom-right" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=hoailam-331/ytunes&type=date&legend=bottom-right" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=hoailam-331/ytunes&type=date&legend=bottom-right" />
- </picture>
-</a>
-
-## Contributors
-
-Thanks to everyone who has sent code, features and fixes to ytunes.
+Ytunes exists thanks to the people who built ytm-rs:
 
 <p>
   <a href="https://github.com/grapedjuice"><img src="https://github.com/grapedjuice.png?size=96" width="48" height="48" alt="grapedjuice" title="grapedjuice" /></a>
@@ -298,4 +316,4 @@ Thanks to everyone who has sent code, features and fixes to ytunes.
   <a href="https://github.com/kevdevrev"><img src="https://github.com/kevdevrev.png?size=96" width="48" height="48" alt="kevdevrev" title="kevdevrev" /></a>
 </p>
 
-See everyone on the [contributors page](https://github.com/hoailam-331/ytunes/graphs/contributors).
+See them all on the [ytm-rs contributors page](https://github.com/grapedjuice/ytm-rs/graphs/contributors).

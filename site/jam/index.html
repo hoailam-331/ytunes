@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Join the jam · ytunes</title>
+<title>Join the jam · Ytunes</title>
 <meta name="description" content="You've been invited to listen together in ytunes.">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0b0707">
+<meta name="theme-color" content="#0d0b16">
 <meta name="color-scheme" content="dark">
 <meta property="og:type" content="website">
-<meta property="og:site_name" content="ytunes">
-<meta property="og:title" content="Join the jam on ytunes">
-<meta property="og:description" content="Listen together, in sync, in the ytunes YouTube Music app.">
+<meta property="og:site_name" content="Ytunes">
+<meta property="og:title" content="Join the jam on Ytunes">
+<meta property="og:description" content="Listen together, in sync, in the Ytunes YouTube Music app.">
 <meta property="og:image" content="https://hoailam-331.github.io/ytunes/og.png">
 <link rel="icon" href="../favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
@@ -24,7 +24,7 @@
   body {
     min-height: 100vh; min-height: 100svh;
     display: flex; flex-direction: column;
-    background: radial-gradient(90% 60% at 50% 0%, #4a0710 0%, var(--bg) 70%) var(--bg);
+    background: radial-gradient(90% 60% at 50% 0%, #1a0850 0%, var(--bg) 70%) var(--bg);
   }
   .jam-top { display: flex; padding: 20px var(--gutter); }
   .jam-top a { display: flex; align-items: center; gap: 10px; text-decoration: none; font: 700 18px/1 var(--display); letter-spacing: -0.02em; }
@@ -55,7 +55,7 @@
 </head>
 <body>
 <header class="jam-top">
-  <a href="../" aria-label="ytunes home"><img src="../icon-192.png" alt="" width="28" height="28"><span>ytunes</span></a>
+  <a href="../" aria-label="Ytunes home"><img src="../icon-192.png" alt="" width="28" height="28"><span>Ytunes</span></a>
 </header>
 
 <main class="jam">
@@ -64,10 +64,10 @@
     <h1>Join the jam</h1>
     <ol class="jam__code" id="code" aria-label="Room code"></ol>
     <div class="jam__actions">
-      <a class="btn btn--primary btn--lg" id="open" href="#">Open in ytunes</a>
+      <a class="btn btn--primary btn--lg" id="open" href="#">Open in Ytunes</a>
     </div>
-    <p>Don't have ytunes? <a class="inline" href="https://github.com/hoailam-331/ytunes/releases/latest" rel="noopener">Download it</a> for Windows, macOS or Linux, then open this link again. On macOS, type the code under <strong>Listen together</strong> instead.</p>
-    <p class="jam__hint">If ytunes is already open, you can also type the code under <strong>Listen together</strong>.</p>
+    <p>Don't have Ytunes? <a class="inline" href="https://github.com/hoailam-331/ytunes/releases/latest" rel="noopener">Download it</a> for Windows, macOS or Linux, then open this link again. On macOS, type the code under <strong>Listen together</strong> instead.</p>
+    <p class="jam__hint">If Ytunes is already open, you can also type the code under <strong>Listen together</strong>.</p>
   </div>
 
   <div class="jam__card" id="bad" hidden>
@@ -75,7 +75,7 @@
     <h1>This invite doesn't look right</h1>
     <p>The link is missing its room code, or the code got cut off. Ask whoever shared it to send it again. Codes are 6 letters and numbers.</p>
     <div class="jam__actions" style="margin-top:24px">
-      <a class="btn btn--ghost btn--lg" href="../">About ytunes</a>
+      <a class="btn btn--ghost btn--lg" href="../">About Ytunes</a>
     </div>
   </div>
 </main>
@@ -89,7 +89,7 @@
     return;
   }
   document.getElementById('ok').hidden = false;
-  document.title = 'Join jam ' + code + ' · ytunes';
+  document.title = 'Join jam ' + code + ' · Ytunes';
   var list = document.getElementById('code');
   list.setAttribute('aria-label', 'Room code ' + code.split('').join(' '));
   code.split('').forEach(function (ch) {
@@ -101,7 +101,7 @@
   var open = document.getElementById('open');
   open.href = app;
   open.addEventListener('click', function (e) { e.preventDefault(); location.href = app; });
-  // ytunes is a Windows app; elsewhere an unknown scheme only shows an error.
+  // Ytunes is a Windows app; elsewhere an unknown scheme only shows an error.
   if (/Windows/i.test(navigator.userAgent)) location.href = app;
 })();
 </script>

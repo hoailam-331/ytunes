@@ -1,11 +1,9 @@
 {
   "id": "ytunes-original",
   "name": "Original",
-  "creators": [
-    "ytunes"
-  ],
+  "creators": ["Ytunes"],
   "blurb": "The look Ytunes inherited from ytm-rs: animated album-art background, left-aligned karaoke lyrics.",
-  "source": "ytunes",
+  "source": "Ytunes",
   "accent": "cover",
   "background": {
     "mode": "kawarp",

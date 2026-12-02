@@ -2079,10 +2079,12 @@ pub fn all() -> &'static [Preset] {
                 }
             })
             .collect();
+        // Ytunes' own looks come first, then everything ported, by name.
         let rank = |p: &Preset| match p.id.as_str() {
             DEFAULT_ID => 0,
             "classic" => 1,
-            _ => 2,
+            id if id.starts_with("ytunes-") => 2,
+            _ => 3,
         };
         v.sort_by_key(|p| (rank(p), p.name.to_lowercase()));
         v
@@ -2143,7 +2145,7 @@ mod tests {
     /// Every theme has a cover for its card in Settings.
     #[test]
     fn themes_have_covers() {
-        for p in all().iter().filter(|p| p.source != "ytunes") {
+        for p in all().iter().filter(|p| p.source != "Ytunes") {
             assert!(cover(&p.id).is_some(), "{} has no cover", p.id);
         }
     }

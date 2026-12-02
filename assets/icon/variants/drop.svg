@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs>
+<clipPath id="c"><path d="M256 70 C350 60 440 130 440 230 C440 320 400 430 280 440 C170 450 70 390 72 280 C74 170 150 80 256 70 Z"/></clipPath>
+<filter id="f" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="40"/></filter>
+</defs>
+<rect x="16" y="16" width="480" height="480" rx="120" fill="#0d0b16"/>
+<g clip-path="url(#c)">
+<rect x="0" y="0" width="512" height="512" fill="#8b6cff"/>
+<circle cx="120" cy="140" r="140" fill="#ff3ea5" filter="url(#f)"/>
+<circle cx="420" cy="420" r="160" fill="#22d3ee" filter="url(#f)"/>
+<circle cx="380" cy="130" r="100" fill="#ffd76a" filter="url(#f)" opacity=".7"/>
+<path d="M214 196 Q214 176 232 186 L322 244 Q338 254 322 264 L232 322 Q214 332 214 312 Z" fill="#0d0b16"/>
+</g>
+</svg>

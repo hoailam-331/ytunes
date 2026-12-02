@@ -1,11 +1,11 @@
-# Contributing to ytunes
+# Contributing to Ytunes
 
 Thanks for helping out! Bug reports, ideas, fixes, features and translations are all welcome.
 
 ## Issues and questions
 
 - **Bugs and ideas:** [open an issue](https://github.com/hoailam-331/ytunes/issues/new/choose) with the bug report or feature request form. For a bug, say what you did, what you expected and what happened, plus your OS and the app's version. A screenshot, clip or log helps a lot.
-- **Questions:** not sure something is a bug, or want to show your setup? Use [Discussions](https://github.com/hoailam-331/ytunes/discussions).
+- **Questions:** not sure something is a bug? Open a blank issue and ask.
 - Search the open issues first: your bug or idea may already be there.
 
 ## Before you start on code
@@ -55,7 +55,7 @@ Pull requests get a `size:` label from the lines they change and `area:` labels 
 
 ## Translations
 
-Translations don't need Rust or a build. See [Translating ytunes](TRANSLATING.md).
+Translations don't need Rust or a build. See [Translating Ytunes](TRANSLATING.md).
 
 ## License
 
