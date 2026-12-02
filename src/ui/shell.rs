@@ -511,13 +511,13 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
         ui.add_space(8.0);
         ui.multiply_opacity(a);
         let (r, _) = ui.allocate_exact_size(vec2(32.0, 32.0), Sense::hover());
-        ui.painter().circle_filled(r.center(), 16.0, theme::RED);
-        ui.painter().circle_stroke(r.center(), 9.5, egui::Stroke::new(1.6, Color32::WHITE));
-        widgets::play_triangle(ui, r.center() + vec2(0.5, 0.0), 4.6, Color32::WHITE);
+        // Ytunes' mark: a play button in the theme's accent.
+        ui.painter().rect_filled(Rect::from_center_size(r.center(), Vec2::splat(28.0)), 9.0, accent);
+        widgets::play_triangle(ui, r.center() + vec2(1.0, 0.0), 6.0, Color32::WHITE);
         ui.add_space(8.0);
         let logo = app.look().app.top_bar.clone();
         let text_r = if logo.logo_text.is_empty() {
-            ui.label(egui::RichText::new("Music").font(theme::bold(22.0)).color(theme::text())).rect
+            ui.label(egui::RichText::new("Ytunes").font(theme::bold(22.0)).color(theme::text())).rect
         } else {
             logo_name(ui, &logo, app.accent_color())
         };

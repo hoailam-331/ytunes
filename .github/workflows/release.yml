@@ -94,9 +94,8 @@ jobs:
         shell: bash
         run: |
           cargo_ver=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
-          iss_ver=$(grep -m1 '#define AppVersion' installer/ytunes.iss | cut -d'"' -f2)
-          echo "Cargo.toml $cargo_ver, ytunes.iss $iss_ver"
-          [ "$cargo_ver" = "$iss_ver" ] || { echo "version mismatch"; exit 1; }
+          # The installer gets its version from here (/DAppVersion), so only the tag is checked.
+          echo "Cargo.toml $cargo_ver"
           if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$cargo_ver" ]; then
             echo "tag $GITHUB_REF_NAME does not match v$cargo_ver"; exit 1
           fi

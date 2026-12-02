@@ -1,0 +1,55 @@
+{
+  "id": "ytunes-saigon",
+  "name": "Sài Gòn Đêm",
+  "creators": ["Ytunes"],
+  "blurb": "City nights: midnight blue with pink and cyan neon, titles in the middle, bouncing words and a pink glow on the line being sung.",
+  "source": "ytunes",
+  "accent": "#ff3ea5",
+  "background": {
+    "mode": "solid",
+    "solid": "#090a1c",
+    "overlays": [
+      { "color": "#ff3ea5", "alpha": 0.25, "x": 0.05, "y": 0.9, "rx": 0.55, "ry": 0.5 },
+      { "color": "#23e5ff", "alpha": 0.2, "x": 0.95, "y": 0.05, "rx": 0.55, "ry": 0.5 }
+    ]
+  },
+  "lyrics": {
+    "font": "Inter",
+    "rem": 16,
+    "weight": "bold",
+    "sung_color": "white",
+    "glow_color": "#ff3ea5",
+    "glow_alpha": 0.75,
+    "word_bounce": { "lift": 0.06, "scale": 1.05, "secs": 0.5, "spring": true },
+    "opacity_transition": { "secs": 0.2 },
+    "blur_transition": { "secs": 0.35 }
+  },
+  "cover": { "radius": 20, "shadow": 0.7, "shadow_blur": 80 },
+  "now_playing": { "title_align": "center", "title_px": 28, "artist_px": 16 },
+  "chrome": {
+    "player_bar": "floating",
+    "bar_height": 82,
+    "bar_radius": 41,
+    "bar_margin": [20, 16],
+    "play_button": "accent",
+    "progress_gradient": ["#ff3ea5", "#23e5ff"],
+    "progress_px": 3,
+    "thumb_glow": [12, 0.7],
+    "thumb_glow_color": "#ff3ea5"
+  },
+  "app": {
+    "page_bg": "solid",
+    "sidebar": "glass",
+    "nav": "text",
+    "chip": "outline",
+    "accent_controls": true,
+    "bar_alpha": 0.6,
+    "card_radius": 14,
+    "thumb_radius": 10,
+    "panel_radius": 18,
+    "search_radius": 21,
+    "page_wash": [0.16, 300],
+    "page_wash_color": "#23e5ff",
+    "text_dim": "#a9b0d6"
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "id": "ytunes-tet",
+  "name": "Tết Rực Rỡ",
+  "creators": ["Ytunes"],
+  "blurb": "Lunar New Year: deep lacquer red with gold light, gold karaoke lyrics and a red-to-gold progress bar.",
+  "source": "ytunes",
+  "accent": "#f5c542",
+  "background": {
+    "mode": "solid",
+    "solid": "#2a0609",
+    "solid_light": "#fff4e6",
+    "scrim": 0.0,
+    "overlays": [
+      { "color": "#e8262d", "alpha": 0.35, "x": 0.0, "y": 0.0, "rx": 0.7, "ry": 0.6 },
+      { "color": "#f5c542", "alpha": 0.16, "x": 1.0, "y": 1.0, "rx": 0.6, "ry": 0.55 }
+    ]
+  },
+  "lyrics": {
+    "font": "Inter",
+    "rem": 16,
+    "weight": "extra_bold",
+    "sung_color": "#ffd76a",
+    "glow_color": "#ffcc33",
+    "glow_alpha": 0.6,
+    "dim_alpha": 0.4,
+    "opacity_transition": { "secs": 0.2 },
+    "blur_transition": { "secs": 0.35 }
+  },
+  "cover": { "radius": 14, "shadow": 0.6, "shadow_blur": 60, "outline": [1.5, 0.35] },
+  "now_playing": { "title_align": "left", "title_px": 30, "artist_px": 17, "title_weight": "extra_bold" },
+  "chrome": {
+    "player_bar": "floating",
+    "bar_height": 84,
+    "bar_radius": 18,
+    "bar_margin": [16, 14],
+    "bar_color": "#3a0a0e",
+    "play_button": "accent",
+    "progress_gradient": ["#e8262d", "#f5c542"],
+    "progress_px": 4
+  },
+  "app": {
+    "page_bg": "solid",
+    "sidebar": "solid",
+    "nav": "bar",
+    "chip": "tonal",
+    "accent_controls": true,
+    "bar_alpha": 0.85,
+    "card_radius": 10,
+    "thumb_radius": 6,
+    "panel_radius": 14,
+    "search_radius": 21,
+    "page_wash": [0.3, 360],
+    "page_wash_color": "#e8262d",
+    "text_dim": "#e9c9b8"
+  }
+}

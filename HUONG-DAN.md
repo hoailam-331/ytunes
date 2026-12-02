@@ -17,7 +17,7 @@ Ytunes là bản fork của [ytm-rs](https://github.com/grapedjuice/ytm-rs) (GPL
 3. Bấm **Publish release**.
 4. Vào tab **Actions** xem tiến trình (khoảng 30–60 phút). Xong thì các file cài (`.exe`, `.zip`, `.dmg`, `.deb`, `.AppImage`…) tự gắn vào release.
 
-Bản sau: tăng `version` trong `Cargo.toml` (ví dụ `1.0.1`), commit + push, rồi tạo release với tag `v1.0.1`. App đã cài sẽ tự cập nhật từ repo của bạn.
+Bản sau: tăng `version` trong **`Cargo.toml` và `Cargo.lock`** (dòng ngay dưới `name = "ytunes"`), hai số phải giống nhau, commit + push, rồi tạo release với tag khớp số đó (ví dụ `v1.0.2`). Đừng dùng số 2.0.x (app hiểu nhầm là bản cũ); muốn lên 2 thì dùng 2.1.0. App đã cài sẽ tự cập nhật từ repo của bạn.
 
 ## 3. Tính năng đang tắt (cần khoá riêng của bạn)
 
