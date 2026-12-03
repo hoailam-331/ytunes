@@ -41,6 +41,7 @@ mod shell;
 mod shuffle;
 mod splash;
 mod titlebar;
+mod volume_wheel;
 pub use titlebar::{custom as custom_titlebar, init as init_titlebar, inset as titlebar_inset, set_hwnd as set_titlebar_hwnd};
 #[cfg(target_os = "macos")]
 pub use titlebar::set_view as set_titlebar_view;
@@ -729,6 +730,8 @@ pub struct App {
     seek_drag: Option<f32>,
     /// The mouse wheel over a seek bar: where it's seeking to until it rests.
     seek_wheel: seek_wheel::SeekWheel,
+    /// The mouse wheel over a cover, which sets the volume.
+    volume_wheel: volume_wheel::VolumeWheel,
 
     // visuals
     art_key: Option<String>,
@@ -1277,6 +1280,7 @@ impl App {
             ended: false,
             seek_drag: None,
             seek_wheel: seek_wheel::SeekWheel::default(),
+            volume_wheel: volume_wheel::VolumeWheel::default(),
             art_key: None,
             art_uncovered: false,
             art_changed: -10.0,
@@ -2492,9 +2496,11 @@ impl eframe::App for App {
                 log::info!("wheel t={:.3} {e:?}", raw.time.unwrap_or(0.0));
             }
         }
-        // Ahead of smooth scrolling: the wheel over a seek bar seeks rather than scrolls.
-        // Not while autoscroll is on, which drops the wheel.
+        // Ahead of smooth scrolling: the wheel over a cover sets the volume, and over a seek
+        // bar seeks, rather than scrolls. Not while autoscroll is on, which drops the wheel.
+        let bars = std::mem::take(&mut self.seek_wheel.drawn);
         if !self.autoscroll.active() {
+            self.volume_by_wheel(ctx, &mut raw.events, raw.time.unwrap_or(0.0), &bars);
             self.seek_by_wheel(ctx, &mut raw.events, raw.time.unwrap_or(0.0));
         }
         let viewport_h = raw.screen_rect.map_or(800.0, |r| r.height());
