@@ -476,6 +476,7 @@ mod tests {
     #[test]
     fn app_protocol() {
         assert_eq!(parse("ytunes://jam/ABC234").as_deref(), Some("ABC234"));
+        assert_eq!(parse("ytunes://jam/JMAB-C234").as_deref(), Some("ABC234"));
         assert_eq!(parse("ytunes://jam/abc234/").as_deref(), Some("ABC234"));
         assert_eq!(parse("YTUNES://JAM/aBc234").as_deref(), Some("ABC234"));
         assert_eq!(parse("\"ytunes://jam/ABC234\"").as_deref(), Some("ABC234"));
