@@ -2247,6 +2247,21 @@ impl eframe::App for App {
         if self.fullscreen || covered {
             shell::sidebar_resize_settle(self, &ctx);
         }
+        // A theme laying the window out as panels: their colour, corners and the gap between them.
+        let panels = app_style.panels.clone();
+        let gap = panels.as_ref().map_or(0.0, |p| p.gap.clamp(0.0, 24.0));
+        let panel_look = panels.as_ref().map(|p| (p.color(), p.radius.clamp(0.0, 40.0) as u8));
+        // The search box's row across the whole window, over the sidebar and the page.
+        let full_row = app_style.top_bar.full_width;
+        if !self.fullscreen && !covered && full_row {
+            let row_h = app_style.search_look.height.max(42.0);
+            let top = titlebar::top_margin(8, row_h);
+            egui::Panel::top("top-row").resizable(false)
+                .exact_size(top as f32 + row_h + gap.max(6.0))
+                .frame(egui::Frame::new().inner_margin(egui::Margin { left: (gap as i8).max(10), right: 0, top, bottom: gap.max(6.0) as i8 }))
+                .show_separator_line(false)
+                .show(ui, |ui| shell::top_bar(self, ui));
+        }
         if !self.fullscreen && !covered {
             use crate::preset::SidebarStyle;
             let side_alpha = app_style.sidebar_alpha.clamp(0.0, 1.0);
@@ -2255,7 +2270,7 @@ impl eframe::App for App {
             // The logo's row is 32 points tall.
             // On macOS it starts below the traffic lights, which have the top row to themselves.
             let below = titlebar::below_lights(&ctx) as i8;
-            let side_margin = egui::Margin { left: 14, right: 14, top: titlebar::top_margin(16, 32.0) + below, bottom: 16 };
+            let side_margin = egui::Margin { left: 14, right: 14, top: if full_row { 12 } else { titlebar::top_margin(16, 32.0) + below }, bottom: 16 };
             let border = egui::Stroke::new(if app_style.sidebar_border > 0.0 { 1.0 } else { 0.0 }, theme::glass(app_style.sidebar_border));
             let side_frame = match app_style.sidebar {
                 SidebarStyle::Glass => egui::Frame::new().fill(theme::panel(side_alpha)).inner_margin(side_margin),
@@ -2265,8 +2280,17 @@ impl eframe::App for App {
                     .fill(theme::panel(side_alpha.max(0.3)))
                     .stroke(egui::Stroke::new(1.0, theme::glass_panel(0.08)))
                     .corner_radius(egui::CornerRadius::same(theme::panel_radius().max(12)))
-                    .outer_margin(egui::Margin { left: 10, right: 4, top: 10 + below, bottom: 10 })
+                    .outer_margin(egui::Margin { left: 10, right: 4, top: if full_row { 0 } else { 10 + below }, bottom: 10 })
                     .inner_margin(egui::Margin::symmetric(12, 14)),
+            };
+            // As a panel: solid, rounded, the gap round it (the page's panel keeps the gap beside it).
+            let side_frame = match panel_look {
+                Some((fill, r)) => egui::Frame::new()
+                    .fill(fill)
+                    .corner_radius(egui::CornerRadius::same(r))
+                    .outer_margin(egui::Margin { left: gap as i8, right: 0, top: if full_row { 0 } else { gap as i8 + below }, bottom: gap as i8 })
+                    .inner_margin(egui::Margin { left: 6, right: 6, top: if full_row { 10 } else { titlebar::top_margin(12, 32.0) }, bottom: 10 }),
+                None => side_frame,
             };
             // As wide as it's drawn: the rail's width once collapsed.
             let full_side = shell::sidebar_w(self, &ctx);
@@ -2312,9 +2336,17 @@ impl eframe::App for App {
                 // As wide as it was dragged, leaving the page room beside it.
                 let room = screen.width() - side_w - shell::QUEUE_PAGE_MIN;
                 let w = shell::queue_w(self, room);
+                let queue_frame = match panel_look {
+                    Some((fill, r)) => egui::Frame::new()
+                        .fill(fill)
+                        .corner_radius(egui::CornerRadius::same(r))
+                        .outer_margin(egui::Margin { left: 0, right: gap as i8, top: if full_row { 0 } else { gap as i8 }, bottom: gap as i8 })
+                        .inner_margin(egui::Margin::symmetric(14, 16)),
+                    None => egui::Frame::new().fill(theme::panel(0.42)).inner_margin(egui::Margin::symmetric(14, 16)),
+                };
                 let panel = egui::Panel::right("queue").resizable(false)
                     .exact_size(w * q)
-                    .frame(egui::Frame::new().fill(theme::panel(0.42)).inner_margin(egui::Margin::symmetric(14, 16)))
+                    .frame(queue_frame)
                     .show_separator_line(false)
                     .show(ui, |ui| shell::queue_drawer(self, ui));
                 // Once it's all the way out: the left edge drags.
@@ -2323,25 +2355,48 @@ impl eframe::App for App {
                 }
             }
             let sheet = app_style.sheet.map_or((Color32::TRANSPARENT, 0), |[a, r]| (theme::glass(a), r as u8));
+            let page_top = if full_row { 18 } else { titlebar::top_margin(14, 42.0) };
+            let page_frame = match panel_look {
+                Some((fill, r)) => egui::Frame::new()
+                    .fill(fill)
+                    .corner_radius(egui::CornerRadius::same(r))
+                    .outer_margin(egui::Margin { left: gap as i8, right: gap as i8, top: if full_row { 0 } else { gap as i8 }, bottom: gap as i8 })
+                    .inner_margin(egui::Margin { left: 24, right: 0, top: page_top, bottom: 0 }),
+                None => egui::Frame::new().fill(sheet.0).corner_radius(egui::CornerRadius { nw: sheet.1, ne: 0, sw: 0, se: 0 }).inner_margin(egui::Margin { left: 28, right: 0, top: page_top, bottom: 0 }),
+            };
+            // A theme's wash of the cover's colour down from the top: on the page's panel, when it has one.
+            // "cover" is the colour sampled from the playing song's art, even where the theme's accent is fixed.
+            let wash_color = if app_style.page_wash_color == "cover" && self.current().is_some() { self.accent } else { crate::preset::paint(&app_style.page_wash_color, self.accent_color()) };
+            let wash = panel_look.and(app_style.page_wash).filter(|_| !light).map(|w| (w, wash_color));
             egui::CentralPanel::default()
-                .frame(egui::Frame::new().fill(sheet.0).corner_radius(egui::CornerRadius { nw: sheet.1, ne: 0, sw: 0, se: 0 }).inner_margin(egui::Margin { left: 28, right: 0, top: titlebar::top_margin(14, 42.0), bottom: 0 }))
+                .frame(page_frame)
                 .show(ui, |ui| {
+                    if let (Some(([a, px], c)), Some((_, r))) = (wash, panel_look) {
+                        let inner = ui.max_rect();
+                        let panel = egui::Rect::from_min_max(egui::pos2(inner.left() - 24.0, inner.top() - page_top as f32), egui::pos2(inner.right(), inner.bottom()));
+                        // Deeper while the page is at its top, as the colour scrolls away with it.
+                        let a = a * (1.0 - (self.page_scrolled / px.max(1.0)).clamp(0.0, 0.6));
+                        let band = egui::Rect::from_min_size(panel.min, egui::vec2(panel.width(), px.min(panel.height())));
+                        shell::rounded_top_wash(ui.painter(), band, r as f32, theme::with_alpha(c, a));
+                    }
                     let glass = crate::shader::glass_ready() && !light;
-                    let under_top = glass && app_style.glass.top_bar.is_some();
+                    let under_top = glass && app_style.glass.top_bar.is_some() && !full_row;
                     let under_bar = glass && app_style.glass.bar.is_some() && floating_slot.is_some();
                     // The page is one place in either arrangement, so where it's scrolled to (and
                     // the rest of what it remembers) stays when a theme switches between them.
                     let page_id = egui::Id::unique("main-page");
                     if !under_top && !under_bar {
                         self.page_insets = [0.0, 0.0];
-                        shell::top_bar(self, ui);
-                        ui.add_space(6.0);
+                        if !full_row {
+                            shell::top_bar(self, ui);
+                            ui.add_space(6.0);
+                        }
                         ui.scope_builder(egui::UiBuilder::new().scope_id(page_id), |ui| pages::page(self, ui, now));
                         return;
                     }
                     // The page first, running under the glass, then what's over it.
                     let panel = ui.max_rect();
-                    let row_h = app_style.search_look.height.max(42.0) + 6.0;
+                    let row_h = if full_row { 0.0 } else { app_style.search_look.height.max(42.0) + 6.0 };
                     let top = if under_top { screen.top() } else { panel.top() + row_h };
                     let bottom = if under_bar { screen.bottom() } else { panel.bottom() };
                     let page_rect = egui::Rect::from_min_max(egui::pos2(panel.left(), top), egui::pos2(panel.right(), bottom));
@@ -2353,9 +2408,11 @@ impl eframe::App for App {
                         // Dragging the window still works over what's scrolled up there.
                         titlebar::drag_area(ui, egui::Rect::from_min_size(screen.min, egui::vec2(screen.width(), titlebar::HEIGHT)), "main-over");
                     }
-                    let mut row = ui.new_child(egui::UiBuilder::new().max_rect(panel));
-                    row.set_clip_rect(egui::Rect::from_min_max(screen.min, panel.max));
-                    shell::top_bar(self, &mut row);
+                    if !full_row {
+                        let mut row = ui.new_child(egui::UiBuilder::new().max_rect(panel));
+                        row.set_clip_rect(egui::Rect::from_min_max(screen.min, panel.max));
+                        shell::top_bar(self, &mut row);
+                    }
                 });
         }
         if let Some(r) = floating_slot {

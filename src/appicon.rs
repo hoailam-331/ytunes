@@ -41,6 +41,7 @@ pub static ALL: &[Variant] = &[
     variant!("drop", || "Color drop"),
     variant!("liquid-y", || "Liquid Y"),
     variant!("liquid-play", || "Liquid play"),
+    variant!("green", || "Green"),
 ];
 
 /// Where the website serves the icons' badges (`site/badge`).

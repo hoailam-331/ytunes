@@ -1095,6 +1095,8 @@ pub enum ProgressAt {
     Bottom,
     /// Centred above the transport.
     AboveTransport,
+    /// Centred under the transport, the time at either end of it.
+    UnderTransport,
 }
 
 #[derive(Clone, Copy, PartialEq, Default, Deserialize)]
@@ -1223,6 +1225,8 @@ pub struct Chrome {
     pub marquee_secs: Option<f32>,
     /// The transport moved along the bar, as a fraction of its width.
     pub transport_shift_frac: f32,
+    /// The played part turns this colour ("accent", "white", "#rrggbb") under the pointer.
+    pub progress_hover_color: String,
 }
 
 #[derive(Clone, Copy, PartialEq, Default, Deserialize)]
@@ -1319,6 +1323,7 @@ impl Default for Chrome {
             progress_thumb_pill: None,
             marquee_secs: None,
             transport_shift_frac: 0.0,
+            progress_hover_color: String::new(),
         }
     }
 }
@@ -1435,7 +1440,8 @@ pub struct AppStyle {
     pub heading_px: f32,
     pub heading_weight: Weight,
     pub strap_alpha: f32,
-    /// A wash down from the top of the pages: `[colour alpha, px]`, in `page_wash_color`.
+    /// A wash down from the top of the pages: `[colour alpha, px]`, in `page_wash_color`. On
+    /// `panels`, "cover" there is the colour of the playing song's art even with a fixed accent.
     pub page_wash: Option<[f32; 2]>,
     pub page_wash_color: String,
     /// New pages rise this many px as they fade in.
@@ -1492,6 +1498,34 @@ pub struct AppStyle {
     pub top_songs_cols: u32,
     /// The theme's own icons, by name: home, explore, library, previous, next, up_next, lyrics, song, video.
     pub icons: std::collections::HashMap<String, VectorIcon>,
+    /// The sidebar, the page and the queue as solid rounded panels with gaps between them,
+    /// over the window's own colour.
+    pub panels: Option<PanelsLook>,
+}
+
+/// The window laid out as panels.
+#[derive(Clone, Deserialize)]
+#[serde(default, deny_unknown_fields)]
+pub struct PanelsLook {
+    /// Their fill, "#rrggbb"; in light mode a light one is derived from it.
+    pub fill: String,
+    pub radius: f32,
+    /// Space between them and round them, px.
+    pub gap: f32,
+}
+
+impl Default for PanelsLook {
+    fn default() -> Self {
+        Self { fill: "#121212".into(), radius: 8.0, gap: 8.0 }
+    }
+}
+
+impl PanelsLook {
+    /// The panels' colour, for the mode the window is in.
+    pub fn color(&self) -> Color32 {
+        let dark = hex(&self.fill).unwrap_or(Color32::from_gray(18));
+        if crate::theme::light() { derived_light(dark) } else { dark }
+    }
 }
 
 #[derive(Clone, Copy, Deserialize)]
@@ -1629,11 +1663,14 @@ pub struct NavItem {
     pub rail_height: Option<f32>,
     /// A hovered entry's fill grows by this.
     pub hover_zoom: f32,
+    /// The playlists' rows: height and picture, px, in place of the usual.
+    pub playlist_row_px: Option<f32>,
+    pub playlist_thumb_px: Option<f32>,
 }
 
 impl Default for NavItem {
     fn default() -> Self {
-        Self { radius: None, height: 42.0, hover: 0.05, selected: 0.10, slide: 0.0, rail: false, rail_px: 76.0, rail_labels: false, width: None, press: 0.0, hide_divider: false, scroll_fill: false, side_margin: 0.0, playlists_label: String::new(), playlists_plus: false, cover_tint: None, selected_fill: String::new(), bar_px: 20.0, rail_height: None, hover_zoom: 1.0 }
+        Self { radius: None, height: 42.0, hover: 0.05, selected: 0.10, slide: 0.0, rail: false, rail_px: 76.0, rail_labels: false, width: None, press: 0.0, hide_divider: false, scroll_fill: false, side_margin: 0.0, playlists_label: String::new(), playlists_plus: false, cover_tint: None, selected_fill: String::new(), bar_px: 20.0, rail_height: None, hover_zoom: 1.0, playlist_row_px: None, playlist_thumb_px: None }
     }
 }
 
@@ -1699,11 +1736,14 @@ pub struct CardLook {
     pub play_glyph_color: String,
     pub play_hover_alpha: Option<f32>,
     pub play_glyph_px: f32,
+    /// A block behind the whole card on hover, white alpha, reaching this far past it (px).
+    pub hover_fill: f32,
+    pub hover_pad: f32,
 }
 
 impl Default for CardLook {
     fn default() -> Self {
-        Self { hover_scale: 1.0, shadow: None, title_px: 14.5, title_weight: Weight::Semibold, subtitle_alpha: 1.0, image_zoom: 0.06, image_dim: 0.28, image_outline: 0.0, play_px: 44.0, play_alpha: 0.62, play_hover_accent: false, shadow_rest: false, lift_px: 0.0, play_ring: 0.0, play_hover_scale: 1.0, menu_hover_accent: false, play_center: false, play_bare: false, play_color: String::new(), play_glyph_color: String::new(), play_hover_alpha: None, play_glyph_px: 10.0 }
+        Self { hover_scale: 1.0, shadow: None, title_px: 14.5, title_weight: Weight::Semibold, subtitle_alpha: 1.0, image_zoom: 0.06, image_dim: 0.28, image_outline: 0.0, play_px: 44.0, play_alpha: 0.62, play_hover_accent: false, shadow_rest: false, lift_px: 0.0, play_ring: 0.0, play_hover_scale: 1.0, menu_hover_accent: false, play_center: false, play_bare: false, play_color: String::new(), play_glyph_color: String::new(), play_hover_alpha: None, play_glyph_px: 10.0, hover_fill: 0.0, hover_pad: 10.0 }
     }
 }
 
@@ -1862,6 +1902,12 @@ pub struct TopBarLook {
     /// A name in place of the sidebar's logo, in `logo_color`.
     pub logo_text: String,
     pub logo_color: String,
+    /// The row runs across the whole window, over the sidebar and the page.
+    pub full_width: bool,
+    /// A round Home button just before the search box.
+    pub home_button: bool,
+    /// The search box in the row's middle, whatever Settings says.
+    pub center_search: bool,
 }
 
 #[derive(Clone, Deserialize)]
@@ -1974,6 +2020,7 @@ impl Default for AppStyle {
             queue_look: QueueLook::default(),
             top_songs_cols: 1,
             icons: Default::default(),
+            panels: None,
         }
     }
 }

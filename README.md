@@ -78,7 +78,7 @@ On top of ytm-rs, Ytunes has:
 **Lyrics and looks**
 - **Karaoke lyrics:** word-by-word lyrics drawn the way the Better Lyrics extension draws them, from every Better Lyrics source, with automatic fallback, romanization, translations and per-song timing offsets.
 - **Animated background:** the album art drifts and pulses with the music behind everything. Go full-screen, or hide the lyrics to see just the artwork. A visualizer can move along the bottom of Now playing.
-- **34 themes:** Ytunes' own six (above), 27 rebuilt from the [Better Lyrics community themes](https://github.com/better-lyrics/themes), such as Apple Music, Spicy, Spinning Record, reCover and Material 3, and Fluent, in the style of Windows 11. Each one restyles the whole app, in light or dark mode, with real frosted glass where the theme has it. Use any bundled or installed font.
+- **35 themes:** Ytunes' own seven (above, and Ytunes Green: rounded panels on black, a round Home button by the search box and green play buttons), 27 rebuilt from the [Better Lyrics community themes](https://github.com/better-lyrics/themes), such as Apple Music, Spicy, Spinning Record, reCover and Material 3, and Fluent, in the style of Windows 11. Each one restyles the whole app, in light or dark mode, with real frosted glass where the theme has it. Use any bundled or installed font.
 - **Your colours:** the accent can follow the theme or your system, or be any colour you pick. A `theme.conf` file can set every colour in the app, for tools like wallust and pywal to write. Zoom makes everything bigger or smaller.
 - **App icon:** pick another icon for the app in **Settings › App icon**: the Ytunes icon, Ytunes' own Fold, Color drop, Liquid Y and Liquid play, or one of ytm-rs' originals.
 
@@ -112,7 +112,7 @@ ListenBrainz works as it is, since it uses your own user token.
 ## Screenshots
 
 <p align="center">
-  <img src="docs/readme/v2/themes-grid.jpg" alt="Six of the 34 themes in Now playing: Original, Apple Music, Material 3, Spicy, Spinning Record and reCover, each with synced lyrics" width="100%">
+  <img src="docs/readme/v2/themes-grid.jpg" alt="Six of the 35 themes in Now playing: Original, Apple Music, Material 3, Spicy, Spinning Record and reCover, each with synced lyrics" width="100%">
 </p>
 
 <p align="center">

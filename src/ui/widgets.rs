@@ -866,6 +866,11 @@ pub fn card(ui: &mut Ui, c: &Card, width: f32, liked: bool, pin: Option<bool>, a
     if let Some([y, blur, a]) = cl.shadow.filter(|_| cl.shadow_rest || h > 0.0) {
         soft_shadow(ui, img.translate(vec2(0.0, y)), radius, blur, if cl.shadow_rest { a } else { a * h });
     }
+    // A block behind the whole card under the pointer, reaching a little past it.
+    if cl.hover_fill > 0.0 && h > 0.0 {
+        let pad = cl.hover_pad.clamp(0.0, 16.0);
+        ui.painter().rect_filled(rect.expand(pad), (radius + pad / 2.0).min(14.0), theme::glass(cl.hover_fill * h));
+    }
     if look.card_fill > 0.0 {
         ui.painter().rect_filled(rect, radius, theme::glass(look.card_fill));
     }

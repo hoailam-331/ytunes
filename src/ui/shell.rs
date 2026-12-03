@@ -230,11 +230,22 @@ pub fn background(app: &mut App, ui: &mut Ui, screen: Rect, now: f64) {
         vgradient(&painter, screen, theme::shade(0.12), theme::shade(0.55));
     }
     // A theme's own gradients over the pages.
-    // A wash meant for dark pages would only dirty light ones.
-    if let Some([a, px]) = look.app.page_wash.filter(|_| !light) {
+    // A wash meant for dark pages would only dirty light ones. A theme with panels has it on
+    // the page's panel instead (see `rounded_top_wash`).
+    if let Some([a, px]) = look.app.page_wash.filter(|_| !light && look.app.panels.is_none()) {
         let c = crate::preset::paint(&look.app.page_wash_color, app.accent_color());
         vgradient(&painter, Rect::from_min_size(screen.min, vec2(screen.width(), px)), theme::with_alpha(c, a), Color32::TRANSPARENT);
     }
+}
+
+/// `top` fading to nothing down `band`, its top corners rounded `radius` as the panel it's on.
+pub fn rounded_top_wash(painter: &egui::Painter, band: Rect, radius: f32, top: Color32) {
+    let r = radius.clamp(0.0, band.height() / 2.0);
+    if r > 0.0 {
+        let cap = Rect::from_min_size(band.min, vec2(band.width(), r));
+        painter.rect_filled(cap, egui::CornerRadius { nw: r as u8, ne: r as u8, sw: 0, se: 0 }, top);
+    }
+    vgradient(painter, Rect::from_min_max(pos2(band.left(), band.top() + r), band.max), top, Color32::TRANSPARENT);
 }
 
 /// A theme's soft light: an ellipse of colour fading out. Six triangles' worth of rings,
@@ -718,7 +729,7 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
             let mut dropped = None;
             for i in super::collections::pinned_first(&app.pinned, playlists, 0..playlists.len()) {
                 let c = &playlists[i];
-                let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 48.0), Sense::click());
+                let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), item.playlist_row_px.unwrap_or(48.0).clamp(40.0, 80.0)), Sense::click());
                 if !ui.is_rect_visible(rect) {
                     continue;
                 }
@@ -743,7 +754,10 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
                 resp.context_menu(|ui| widgets::card_menu_contents(ui, c, false, Some(pinned), &mut app.actions));
                 // Under the nav's icons, which centre on their row on a labelled rail.
                 let img_x = if item.rail_labels && t > 0.5 { rect.shrink2(vec2(item.side_margin, 0.0)).center().x } else { rect.left() + icon_x };
-                let img = Rect::from_center_size(pos2(img_x, rect.center().y), Vec2::splat(36.0));
+                let thumb = item.playlist_thumb_px.unwrap_or(36.0).clamp(24.0, 64.0);
+                // A bigger picture keeps its left edge where the usual one's is.
+                let img_x = img_x + (thumb - 36.0).max(0.0) / 2.0 * (1.0 - t);
+                let img = Rect::from_center_size(pos2(img_x, rect.center().y), Vec2::splat(thumb));
                 paint_cover(ui, img, &c.thumbs, theme::thumb_radius(), 1.0);
                 if let Target::Album(id) | Target::Playlist(id) = &c.target {
                     widgets::download_veil(ui, img, theme::thumb_radius(), id);
@@ -759,13 +773,14 @@ pub fn sidebar(app: &mut App, ui: &mut Ui) {
                     // The one the queue was started from, while it plays from it: in the accent,
                     // as the playing song's row is (#486).
                     let title_col = if widgets::active_state(ui, &c.target).is_some() { accent } else { theme::text() };
-                    text_at(ui, pos2(img.right() + 10.0, rect.top() + 7.0), &c.title, theme::semibold(13.5), theme::with_alpha(title_col, a), w);
+                    let w = w - (img.right() + 10.0 - (rect.left() + icon_x + 28.0)).max(0.0);
+                    text_at(ui, pos2(img.right() + 10.0, rect.center().y - 17.0), &c.title, theme::semibold(13.5), theme::with_alpha(title_col, a), w);
                     // A playlist kept downloaded: marked at the start of its subtitle.
                     let mark_w = if widgets::kept_downloaded(ui, &c.target) { widgets::DOWNLOAD_MARK_W } else { 0.0 };
                     if mark_w > 0.0 {
-                        widgets::download_mark(ui, img.right() + 10.0, rect.top() + 33.0, a);
+                        widgets::download_mark(ui, img.right() + 10.0, rect.center().y + 9.0, a);
                     }
-                    text_at(ui, pos2(img.right() + 10.0 + mark_w, rect.top() + 26.0), &c.subtitle, theme::regular(12.0), theme::with_alpha(theme::text_dim(), a), w - mark_w);
+                    text_at(ui, pos2(img.right() + 10.0 + mark_w, rect.center().y + 2.0), &c.subtitle, theme::regular(12.0), theme::with_alpha(theme::text_dim(), a), w - mark_w);
                 }
                 // The first click opens it; a double click plays it too, as its menu's Play does.
                 // Only if the first click was on it: the list can change between the two. The
@@ -1079,16 +1094,33 @@ pub fn top_bar(app: &mut App, ui: &mut Ui) {
         let reserve = if in_notch { 0.0 } else { 50.0 } + super::titlebar::right_gap(ui.ctx(), ui.max_rect(), 20.0);
         let narrowest = if super::titlebar::custom() { 120.0 } else { 240.0 };
         let sl = &app.look().app.search_look;
+        // A theme's round Home button goes just before the box, wherever the box sits.
+        let home_w = if tb.home_button { 52.0 } else { 0.0 };
         let (lead, width) = search_box_layout(
             ui.max_rect().x_range(),
-            ui.cursor().left(),
+            ui.cursor().left() + home_w,
             reserve,
             (narrowest, sl.max_px),
             tb.capsule_px,
-            app.centered_search_bar,
+            app.centered_search_bar || tb.center_search,
         );
         if lead > 0.0 {
             ui.add_space(lead);
+        }
+        if tb.home_button {
+            let side = sl.height.max(30.0).clamp(36.0, 48.0);
+            let (r, resp) = ui.allocate_exact_size(vec2(44.0, side), Sense::click());
+            let resp = named(resp, crate::tr!("settings-home")).on_hover_text(crate::tr!("settings-home")).on_hover_cursor(egui::CursorIcon::PointingHand);
+            let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered(), 0.15);
+            let home = app.page == Page::Home;
+            let scale = if resp.is_pointer_button_down_on() { 0.94 } else { 1.0 + 0.04 * h };
+            ui.painter().circle_filled(r.center(), side / 2.0 * scale, theme::glass(0.09 + 0.05 * h));
+            let fg = if home || h > 0.0 { theme::lerp_color(theme::text_dim(), theme::text(), if home { 1.0 } else { h }) } else { theme::text_dim() };
+            icon_at(ui, r.center(), icon::HOUSE, 20.0, fg);
+            if resp.clicked() {
+                app.actions.push(Action::Go(Page::Home));
+            }
+            ui.add_space(4.0);
         }
         // Anywhere on the pill focuses the box, not just on the text area inside it.
         let (rect, field) = ui.allocate_exact_size(vec2(width, sl.height.max(30.0)), Sense::click());
@@ -1795,13 +1827,16 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
 
     // Progress line along the top edge; thickens with a knob on hover.
     let above = look.chrome.progress_at == crate::preset::ProgressAt::AboveTransport;
-    // Over the transport, as wide as a third of the bar.
-    let track_rect = if above { Rect::from_center_size(pos2(full.center().x + look.chrome.transport_shift + look.chrome.transport_shift_frac * full.width(), track_rect.center().y), vec2(look.chrome.progress_width_frac.map_or((full.width() * 0.34).clamp(220.0, 520.0), |f| (full.width() * f).max(160.0)), track_rect.height())) } else { track_rect };
+    // Under the transport instead, the time at its two ends.
+    let under = look.chrome.progress_at == crate::preset::ProgressAt::UnderTransport;
+    let centred = above || under;
+    // Over (or under) the transport, as wide as a third of the bar.
+    let track_rect = if centred { Rect::from_center_size(pos2(full.center().x + look.chrome.transport_shift + look.chrome.transport_shift_frac * full.width(), track_rect.center().y), vec2(look.chrome.progress_width_frac.map_or((full.width() * 0.34).clamp(220.0, 520.0), |f| (full.width() * f).max(160.0)), track_rect.height())) } else { track_rect };
     // The time sits over the line, the line coming down to make room.
     let time_over = above && look.chrome.time_at == crate::preset::TimeAt::AboveProgress;
-    let edge_y = if time_over { track_rect.top() + 24.0 } else if above { track_rect.top() + 7.0 } else if at_bottom { track_rect.bottom() - progress_px } else { track_rect.top() };
+    let edge_y = if time_over { track_rect.top() + 24.0 } else if above { track_rect.top() + 7.0 } else if under { track_rect.bottom() - 17.0 } else if at_bottom { track_rect.bottom() - progress_px } else { track_rect.top() };
     // The bar's clip would cut a target centred on a line along its edge: those grow inward.
-    let bar_hit = if above {
+    let bar_hit = if centred {
         Rect::from_min_size(pos2(track_rect.left(), edge_y - 6.0), vec2(track_rect.width(), 14.0))
     } else if at_bottom {
         Rect::from_min_max(pos2(track_rect.left(), full.bottom() - 14.0), pos2(track_rect.right(), full.bottom()))
@@ -1829,7 +1864,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
     // Neither is kept on screen: egui would move the area up to fit its first guess at a size,
     // and it would go on covering the page that far above (see `widgets::pointer_on`).
     let lip = Rect::from_min_max(pos2(track_rect.left(), edge_y - SEEK_LIP), pos2(track_rect.right(), edge_y));
-    let lip_resp = (!above && !at_bottom && total > 0.0).then(|| {
+    let lip_resp = (!centred && !at_bottom && total > 0.0).then(|| {
         let area = egui::Area::new(ui.scope_id().with("seek-lip-hit")).order(egui::Order::Middle).constrain(false).fixed_pos(lip.min).show(ui.ctx(), |ui| ui.allocate_rect(lip, Sense::click_and_drag()));
         // Kept above what can be over the page there, or it would take the press: now playing
         // (the bar has a layer of its own over it then, kept above the sheet), or the narrow
@@ -1877,7 +1912,12 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
             hgradient(ui.painter(), seg, at(i), theme::lerp_color(at(i), at(i + 1), (end - a) / (b - a)));
         }
     } else {
-        ui.painter().rect_filled(filled, progress_r, progress_color);
+        // A theme's colour for it under the pointer (white turning green, say).
+        let fill = match chrome.progress_hover_color.as_str() {
+            "" => progress_color,
+            c => theme::lerp_color(progress_color, readable(crate::preset::paint(c, app.accent_color())), h),
+        };
+        ui.painter().rect_filled(filled, progress_r, fill);
     }
     super::ab_loop::paint_loop(app, ui, line, total, pos, progress_r, theme::text());
     if (h > 0.0 || always) && total > 0.0 {
@@ -2024,7 +2064,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
     let (art_x, song_x, middle_room, song_end) = place(if album_fits { album_text } else { plain_text });
     let (tight, compact_vol, time_fits) = fits(song_end);
     let half = if tight { 125.0 } else { 141.0 };
-    let show_time = time_fits && !time_under && chrome.time_at != crate::preset::TimeAt::AboveProgress;
+    let show_time = time_fits && !time_under && !under && chrome.time_at != crate::preset::TimeAt::AboveProgress;
     // In a narrow window the thumbs-down folds into the song's menu (Dislike is there too)
     // rather than leave the title a few points: it was cut to "…" at the smallest size. Only
     // with the song on the left, where the room depends on the window's width alone. A disliked
@@ -2254,7 +2294,7 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
     let accent = app.accent_color();
     // Active dots stay inside a short bar, clear of a progress line along its bottom.
     let dot_floor = full.bottom() - 5.0 - if at_bottom { progress_px } else { 0.0 };
-    let center = if song_middle { pos2(row.left() + 130.0, cy) } else { pos2(row.center().x, cy) } + vec2(chrome.transport_shift + chrome.transport_shift_frac * full.width(), if time_under { -9.0 } else if time_over { 12.0 } else { 0.0 });
+    let center = if song_middle { pos2(row.left() + 130.0, cy) } else { pos2(row.center().x, cy) } + vec2(chrome.transport_shift + chrome.transport_shift_frac * full.width(), if under { -11.0 } else if time_under { -9.0 } else if time_over { 12.0 } else { 0.0 });
     let ctl = |ui: &mut Ui, dx: f32, glyph: char, name: &str, active: bool, size: f32| -> bool {
         let size = size * bar_scale * chrome.transport_scale.clamp(0.75, 1.5);
         let dx = dx * chrome.transport_gap.clamp(0.7, 1.5);
@@ -2343,6 +2383,15 @@ pub fn player_bar(app: &mut App, ui: &mut Ui, now: f64) {
         let at = pos2(center.x - g.size().x / 2.0, center.y + 21.0);
         // As wide as the wider of the two, so a second click lands on it too; clear of Play above.
         let hit = Rect::from_x_y_ranges(center.x - time_w / 2.0..=center.x + time_w / 2.0, at.y.max(pr.bottom())..=at.y + g.size().y);
+        widgets::time_toggle(ui, hit, at, g, time_c, &mut app.time_left);
+    }
+    if under && total > 0.0 {
+        // Played so far at the line's start; at its end the length, or what's left (a click switches).
+        let font = theme::weighted(chrome.time_weight, 12.0);
+        widgets::time_at(ui, pos2(line.left() - 10.0, line.center().y), Align2::RIGHT_CENTER, &fmt_time(pos as u32), font.clone(), time_c[0]);
+        let g = widgets::time_galley(ui, &super::fmt_end(pos, total, app.time_left), font, time_c[0]);
+        let at = pos2(line.right() + 10.0, line.center().y - g.size().y / 2.0);
+        let hit = Rect::from_min_size(at, g.size()).expand(3.0);
         widgets::time_toggle(ui, hit, at, g, time_c, &mut app.time_left);
     }
     if time_over
