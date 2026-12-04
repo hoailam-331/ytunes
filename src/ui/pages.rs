@@ -3187,6 +3187,10 @@ fn settings_appearance(app: &mut App, ui: &mut Ui) {
             settings_backdrop(app, ui);
         }
         divider(ui);
+        setting_row(ui, tr!("settings-flowing-background"), Some(tr!("settings-flowing-background-desc")), |ui| {
+            toggle(ui, &mut app.flowing_bg, tr!("settings-flowing-background"));
+        });
+        divider(ui);
         setting_row(ui, tr!("settings-animated-background"), Some(tr!("settings-animated-background-desc")), |ui| {
             toggle(ui, &mut app.anim_bg, tr!("settings-animated-background"));
         });

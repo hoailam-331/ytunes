@@ -765,6 +765,8 @@ pub struct App {
     /// The play button and volume slider in the accent colour, like the progress line.
     accent_controls: bool,
     anim_bg: bool,
+    /// Every theme over Spicy for YouTube Music's moving background (preset::set_flowing).
+    flowing_bg: bool,
     /// The animated background's speed and brightness, as multiples of the theme's.
     bg_speed: f32,
     bg_brightness: f32,
@@ -1316,6 +1318,7 @@ impl App {
             accent_source: AccentSource::from_key(&get("custom_accent").unwrap_or_default()),
             accent_controls: get("accent_controls").is_some_and(|v| v == "1"),
             anim_bg: get("anim_bg").is_none_or(|v| v == "1"),
+            flowing_bg: get("flowing_bg").is_none_or(|v| v == "1"),
             bg_speed: shell::load_factor(get("bg_speed"), shell::BG_SPEED),
             bg_brightness: shell::load_factor(get("bg_brightness"), shell::BG_BRIGHTNESS),
             anim_speed: shell::load_anim_speed(get("anim_speed")),
@@ -1827,6 +1830,7 @@ impl App {
     }
 
     fn sync_look(&self) {
+        crate::preset::set_flowing(self.flowing_bg);
         if crate::preset::active().id != self.theme_id {
             crate::preset::set_active(&self.theme_id);
         }
@@ -2679,6 +2683,7 @@ impl eframe::App for App {
         }
         storage.set_string("accent_controls", b(self.accent_controls));
         storage.set_string("anim_bg", b(self.anim_bg));
+        storage.set_string("flowing_bg", b(self.flowing_bg));
         storage.set_string("queue_width", format!("{:.0}", self.queue_w));
         storage.set_string("bg_speed", format!("{:.2}", self.bg_speed));
         storage.set_string("bg_brightness", format!("{:.2}", self.bg_brightness));

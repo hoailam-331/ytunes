@@ -2153,7 +2153,44 @@ pub fn set_active(id: &str) {
 }
 
 pub fn active() -> &'static Preset {
-    &all()[ACTIVE.load(std::sync::atomic::Ordering::Relaxed).min(all().len() - 1)]
+    let list = if FLOWING.load(std::sync::atomic::Ordering::Relaxed) { flowing_all() } else { all() };
+    &list[ACTIVE.load(std::sync::atomic::Ordering::Relaxed).min(list.len() - 1)]
+}
+
+/// The theme whose moving background Settings › Appearance › Flowing background puts
+/// under every theme.
+const FLOWING_FROM: &str = "spicy-for-ytm";
+
+static FLOWING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Every theme over `FLOWING_FROM`'s background (now playing and the pages), or each its own.
+pub fn set_flowing(on: bool) {
+    FLOWING.store(on, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Every theme, in the same order as `all`, with `FLOWING_FROM`'s background: its warped,
+/// music-led cover behind now playing and the pages. The rest of each theme stays its own,
+/// its solid colours too (light mode and panels still use them).
+fn flowing_all() -> &'static [Preset] {
+    static ALL: OnceLock<Vec<Preset>> = OnceLock::new();
+    ALL.get_or_init(|| {
+        let from = all().iter().find(|p| p.id == FLOWING_FROM).map(|p| p.background.clone());
+        all()
+            .iter()
+            .map(|p| {
+                let mut p = p.clone();
+                if let Some(bg) = &from {
+                    let solid = std::mem::take(&mut p.background.solid);
+                    let solid_light = std::mem::take(&mut p.background.solid_light);
+                    p.background = bg.clone();
+                    p.background.solid = solid;
+                    p.background.solid_light = solid_light;
+                    p.app.page_bg = PageBg::Same;
+                }
+                p
+            })
+            .collect()
+    })
 }
 
 /// The preset's cover thumbnail (JPEG), if it has one.
@@ -2165,6 +2202,21 @@ pub fn cover(id: &str) -> Option<&'static [u8]> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// The flowing background comes from a theme that's still there, and every theme
+    /// keeps its place (so the one chosen stays the one shown).
+    #[test]
+    fn flowing_background_is_there() {
+        let from = all().iter().find(|p| p.id == FLOWING_FROM).expect("FLOWING_FROM names a theme");
+        assert!(from.background.mode == BgMode::Kawarp);
+        let flowing = flowing_all();
+        assert_eq!(flowing.len(), all().len());
+        for (a, b) in all().iter().zip(flowing) {
+            assert_eq!(a.id, b.id);
+            assert!(b.background.mode == BgMode::Kawarp && b.app.page_bg == PageBg::Same);
+            assert_eq!(a.background.solid, b.background.solid);
+        }
+    }
 
     /// Every theme file parses (unknown fields are refused), is named after its id and
     /// says what it comes from.
