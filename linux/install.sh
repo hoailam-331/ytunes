@@ -80,7 +80,7 @@ fi
 # loads, so a 32-bit copy (Steam's, Wine's) doesn't count. Without WebKitGTK there's no
 # GStreamer to look beside: WebKitGTK is missing then, and installing it below brings
 # the plugins too.
-gst=$(ldd "$lib/ytm-rs" 2>/dev/null | sed -n 's|^[[:space:]]*libgstreamer-1\.0\.so\.0 => \(/[^ ]*\).*|\1|p')
+gst=$(ldd "$lib/ytunes" 2>/dev/null | sed -n 's|^[[:space:]]*libgstreamer-1\.0\.so\.0 => \(/[^ ]*\).*|\1|p')
 if [ -n "$gst" ] && [ ! -e "$(dirname "$gst")/gstreamer-1.0/libgstautodetect.so" ]; then
     nogst=1
     missing="${missing}GStreamer's good plugins (sign-in) "
