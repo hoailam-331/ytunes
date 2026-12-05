@@ -1267,6 +1267,9 @@ pub struct Frame<'a> {
     pub soft: bool,
     /// A right-click on a line offers to copy it or the whole lyrics.
     pub copy_menu: bool,
+    /// Over a music video playing its own sound: the lines land with the picture and the
+    /// voice, not the extension's lead ahead of them (which there reads as the video lagging).
+    pub video: bool,
 }
 
 /// Settings › Lyrics over the theme's own look.
@@ -1420,8 +1423,8 @@ impl View {
         // Lines that aren't credits.
         let lines_n = layout.blocks.iter().filter(|b| b.line.is_some()).count();
 
-        // Clock: the extension shows lyrics this far ahead of the media time.
-        let t = f.t + if richsync { RICHSYNC_OFFSET } else { LINE_OFFSET };
+        // Clock: the extension shows lyrics this far ahead of the media time (not over a video).
+        let t = f.t + if f.video { 0.0 } else if richsync { RICHSYNC_OFFSET } else { LINE_OFFSET };
         // Paused (or just resumed) the wall clock runs on alone: only the song's time says it jumped.
         let drift = if f.playing && self.last_playing { t - self.last_t - (f.now - self.last_wall) } else { t - self.last_t };
         let jumped = drift.abs() > TIME_JUMP || self.last_wall == 0.0;
@@ -3881,7 +3884,7 @@ mod tests {
             let mut animating = false;
             let mut out = ctx.run_ui(input, |ui| {
                 let n = lyrics.lines.len();
-                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t, playing, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: false };
+                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t, playing, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: false, video: false };
                 animating = view.show(ui, f).animating;
             });
             out.textures_delta.clear();
@@ -3927,7 +3930,7 @@ mod tests {
             let mut seek = None;
             let mut out = ctx.run_ui(input, |ui| {
                 let n = lyrics.lines.len();
-                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t: 0.5, playing: false, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: false };
+                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t: 0.5, playing: false, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: false, video: false };
                 seek = view.show(ui, f).seek;
             });
             out.textures_delta.clear();
@@ -3982,7 +3985,7 @@ mod tests {
             let (mut seek, mut copied) = (None, None);
             let mut out = ctx.run_ui(input, |ui| {
                 let n = lyrics.lines.len();
-                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t: 0.5, playing: false, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: true };
+                let f = Frame { lyrics: &lyrics, key: 1, roman: (0..n).map(|_| None).collect(), trans: vec![None; n], t: 0.5, playing: false, now, rect: Rect::from_min_size(pos2(0.0, 0.0), vec2(600.0, 500.0)), style, accent: Color32::RED, centered: false, own: Own::default(), fullscreen: false, glass_chip: None, quick_scroll: false, soft: false, copy_menu: true, video: false };
                 let out = view.show(ui, f);
                 (seek, copied) = (out.seek, out.copied);
             });

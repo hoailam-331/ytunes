@@ -1591,6 +1591,19 @@ fn video_stage(app: &mut App, ui: &mut Ui, content: Rect, track: &crate::model::
             app.set_video_fullscreen(ui.ctx(), true);
         }
     }
+    // The quality, as full screen has it, just left of the full screen button: there while
+    // the video is pointed at, and while its menu is open (the pointer is then on the menu).
+    let playing_at = app.video.as_ref().and_then(|(_, p)| p.as_ref()).map(crate::video::Player::height).filter(|&h| h > 0);
+    let w = quality_pill_width(app, ui, playing_at);
+    if picture.width() > w + 140.0 {
+        let rect = Rect::from_min_size(pos2(picture.right() - 58.0 - w, picture.bottom() - 46.0), vec2(w, 32.0));
+        let resp = ui.interact(rect, ui.scope_id().with(("video-quality", &track.id)), Sense::click());
+        let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
+        let over = if ui.rect_contains_pointer(picture) || open { 1.0 } else { hover };
+        if over > 0.0 {
+            quality_pill(app, ui, rect, resp, playing_at, over, true);
+        }
+    }
     let y = picture.bottom() + 12.0;
     let np = &look.now_playing;
     let (title_px, artist_px) = (np.title_px.min(22.0), np.artist_px.min(15.0));
@@ -1828,14 +1841,28 @@ fn set_video_fill(app: &mut App, on: bool) {
 
 /// The video's quality, a menu of the others above it.
 fn quality_button(app: &mut App, ui: &mut Ui, playing_at: Option<u32>) {
+    let w = quality_pill_width(app, ui, playing_at);
+    let (rect, resp) = ui.allocate_exact_size(vec2(w, 32.0), Sense::click());
+    quality_pill(app, ui, rect, resp, playing_at, 1.0, false);
+}
+
+/// The quality pill's width for what it says.
+fn quality_pill_width(app: &App, ui: &Ui, playing_at: Option<u32>) -> f32 {
     let label = format!("{}p", playing_at.unwrap_or(app.video_quality));
-    let g = widgets::galley(ui, &label, theme::semibold(13.0), Color32::WHITE, 80.0);
-    let (rect, resp) = ui.allocate_exact_size(vec2(g.size().x + 44.0, 32.0), Sense::click());
+    widgets::galley(ui, &label, theme::semibold(13.0), Color32::WHITE, 80.0).size().x + 44.0
+}
+
+/// The quality pill in `rect` (its click `resp`), `shown` as visible, and its menu. On the
+/// video in now playing it sits on a darker fill, as the corner buttons do.
+fn quality_pill(app: &mut App, ui: &Ui, rect: Rect, resp: egui::Response, playing_at: Option<u32>, shown: f32, on_video: bool) {
+    let label = format!("{}p", playing_at.unwrap_or(app.video_quality));
+    let g = widgets::galley(ui, &label, theme::semibold(13.0), theme::with_alpha(Color32::WHITE, shown), 80.0);
     let resp = named(resp, crate::tr!("settings-video-quality")).on_hover_text(crate::tr!("settings-video-quality")).on_hover_cursor(egui::CursorIcon::PointingHand);
     let open = egui::Popup::is_id_open(ui.ctx(), egui::Popup::default_response_id(&resp));
     let h = theme::anim_bool(ui.ctx(), resp.id.with("h"), resp.hovered() || open, 0.12);
-    ui.painter().rect_filled(rect, 16.0, theme::glass(0.10 + 0.08 * h));
-    widgets::icon_at(ui, pos2(rect.left() + 17.0, rect.center().y), icon::SETTINGS, 15.0, Color32::WHITE);
+    let fill = if on_video { theme::shade((0.5 + 0.25 * h) * shown.max(h)) } else { theme::glass(0.10 + 0.08 * h) };
+    ui.painter().rect_filled(rect, 16.0, fill);
+    widgets::icon_at(ui, pos2(rect.left() + 17.0, rect.center().y), icon::SETTINGS, 15.0, theme::with_alpha(Color32::WHITE, shown.max(h)));
     ui.painter().galley(pos2(rect.left() + 30.0, rect.center().y - g.size().y / 2.0), g, Color32::WHITE);
     widgets::focus_ring(ui, &resp, rect, 16.0);
     widgets::menu_popup(&resp).align(egui::RectAlign::TOP_END).show(|ui| {
@@ -2231,7 +2258,8 @@ fn synced(app: &mut App, ui: &mut Ui, rect: Rect, id: &str, lyrics: &Lyrics, now
     let fullscreen = app.fullscreen;
     let glass_chip = app.look().app.glass.instrumental;
     let quick_scroll = app.quick_lyric_scroll;
-    let frame = karaoke::Frame { lyrics, key, roman, trans, t, playing, now, rect, style, accent, centered, own, fullscreen, glass_chip, quick_scroll, soft: false, copy_menu: true };
+    let video = app.shown_video().is_some();
+    let frame = karaoke::Frame { lyrics, key, roman, trans, t, playing, now, rect, style, accent, centered, own, fullscreen, glass_chip, quick_scroll, soft: false, copy_menu: true, video };
     // The view lives in `app`; the frame borrows `app` for decorations, so swap it out.
     let mut view = std::mem::take(&mut app.lyric_view);
     let out = if karaoke::dev_off("view") { karaoke::Out { seek: None, animating: true, user_scrolling: false, active_h: 0.0, copied: None } } else { view.show(ui, frame) };

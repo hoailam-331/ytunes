@@ -1775,6 +1775,7 @@ fn pill_lyrics(app: &mut App, ui: &mut Ui, area: Rect, clip: Rect, now: f64) {
         glass_chip: None,
         quick_scroll: false,
         soft: false,
+        video: false,
         copy_menu: false,
     };
     let mut view = std::mem::take(&mut app.mini.pill_lyric_view);
@@ -1873,6 +1874,7 @@ fn card_lyrics(app: &mut App, ui: &mut Ui, area: Rect, open: f32, now: f64) {
         glass_chip: app.look().app.glass.instrumental,
         quick_scroll: app.quick_lyric_scroll,
         soft: true,
+        video: false,
         // A right-click on the card opens its own menu.
         copy_menu: false,
     };

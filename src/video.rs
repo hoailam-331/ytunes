@@ -24,6 +24,17 @@ const READY: usize = 12;
 const LATE: f64 = 0.05;
 /// The clock this far before what's waiting to show is a seek back.
 const SEEK_BACK: f64 = 0.5;
+/// A picture picked now is on screen about this much later: at the next refresh, and half a
+/// video frame on, on average.
+const PRESENT: f64 = 0.03;
+
+/// The moment of the song the picture should be at: what's being heard (the engine's clock
+/// less the output's delay, as the lyrics have it), a little ahead for the time it takes to
+/// reach the screen. On the engine's clock alone the picture ran the output's delay ahead of
+/// the sound and then a refresh behind it.
+fn picture_clock(status: &AudioStatus) -> f64 {
+    (status.position_smooth().as_secs_f64() - status.lyric_latency().as_secs_f64() + PRESENT).max(0.0)
+}
 
 // ---------------------------------------------------------------------------- MP4
 
@@ -515,7 +526,7 @@ impl Player {
 
     /// The frame to show now, if a newer one than the last is due.
     pub fn take_due(&self) -> Option<Frame> {
-        let now = self.status.position_smooth().as_secs_f64();
+        let now = picture_clock(&self.status);
         let mut frames = self.shared.frames.lock().unwrap();
         let mut due = None;
         while frames.front().is_some_and(|f| f.pts <= now) {
@@ -592,7 +603,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
     log::info!("video: {}x{}, {} fragments", stream.width, stream.height, fragments.len());
 
     let mut decoder = new_decoder(&track)?;
-    let mut next = fragment_at(&fragments, status.position_smooth().as_secs_f64());
+    let mut next = fragment_at(&fragments, picture_clock(status));
     let mut pending: BinaryHeap<Pts> = BinaryHeap::new();
     // The last frame out of the decoder: with none waiting to show, where the picture is.
     let mut last_out = fragments[next].start;
@@ -603,7 +614,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
     // The earliest frame still to show.
     let showing_from = |last_out: f64| shared.frames.lock().unwrap().front().map_or(last_out, |f| f.pts);
     'play: while !shared.stop.load(Ordering::Relaxed) {
-        let clock = status.position_smooth().as_secs_f64();
+        let clock = picture_clock(status);
         if let Some(at) = restart.take().or_else(|| seek_target(&fragments, next, clock, showing_from(last_out))) {
             next = at;
             last_out = fragments[at].start;
@@ -627,7 +638,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
             while let Some(sample) = samples.get(done).filter(|s| s.at + s.size <= bytes.len()) {
                 done += 1;
                 let data = &bytes[sample.at..sample.at + sample.size];
-                let clock = status.position_smooth().as_secs_f64();
+                let clock = picture_clock(status);
                 // Skipped through: on from the fragment the clock is in.
                 if let Some(at) = seek_target(&fragments, next - 1, clock, showing_from(last_out)) {
                     restart = Some(at);
@@ -651,7 +662,7 @@ fn run(stream: &VideoStream, http: &reqwest::Client, status: &AudioStatus, share
                     if shared.stop.load(Ordering::Relaxed) {
                         break 'play;
                     }
-                    let now = status.position_smooth().as_secs_f64();
+                    let now = picture_clock(status);
                     if let Some(at) = seek_target(&fragments, next - 1, now, showing_from(pts).min(pts)) {
                         restart = Some(at);
                         continue 'play;
